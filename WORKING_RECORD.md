@@ -460,3 +460,65 @@ Plan v1 Rev 3 approved 2026-11-04 (decisions: lock the pick; Towel-Band Catch Pu
 | W-3 | 90/90 Hip Switch: each switch already changes side | 12 switches, one count | smoke.mjs |
 | W-4 | Band Ankle 4-Way, Hip Circles trained one side | both sides | smoke.mjs (64 / 32 reps) |
 | W-5 | Left-then-right moves had no words for what LEFT means | how-to text | data review |
+
+## Round 2026-12-07 — Home plan round 16 (PR 1)
+Plan file "plan-v1-home-plan-r16" approved (D17 A, D18 A, D19 A); build plan Rev 5 approved 2026-12-06 (Q1 A, Q2, Q3 / R1 A, Q4 + 10 s change, Q5 / P7 not built + the girl's step-up ask, Q6 / R2 A, Q7 / R3 A, Q8, Q9 A, Q10 B, 11, 12 / R5 A, 13 / R4 A). Branch `claude/r16-plan` in both repos; `core/` identical (diff -rq empty). sw.js swim v37 → v38, skate v33 → v34. Content only from the plan file.
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| P4 P5 | Old week (warm-up with rope, coordination, 4–5 strength moves, prep / finisher / skill) | Round 16 week in `js/data.js` (both apps): 3-move warm-up × 2 rounds, power + core stations, 40 s, 10 s change | `test/smoke.mjs` ROUND 16 WEEK CHECK (swim 1506, skate 990 assertions) |
+| P3 | One move for every round | `byRound` / `exAtRound`; ledger, left panel, estimate, counts, resume follow the round's move | `core/test/rounds.mjs` 25 |
+| R1 | Counted reps had no reminder | `remindSecs` countdown says "Time" once, never ends the move; paused time does not count | `core/test/session.mjs` 281 (R1 block; the pause check fails on a wall-clock reminder) |
+| P6 Rev 5 | Steps were a note only; no way for her to ask | Station steps card (PIN), session shows the step name + tip, warm-up round 1 one step lower; finish-screen ask, Approve / Not yet behind the PIN; never automatic | `core/test/steps.mjs` 68, `core/test/actions.mjs` 368 |
+| P1 R4 | No stretch; one session per day | Stretch (9 moves, ~13 min, 90 XP once a day) and Today parts (one by one or All together) | `core/test/dayrecords.mjs` 506, `core/test/design.mjs` 3238 |
+| Q8 | Weekday Recovery ran the Sunday menu | Stretch + one easy warm-up round, one step down | `core/test/tight.mjs`, smoke week check |
+| P8 R2 | Sunday 0 XP, ~13 min | New Sunday lists; 90 XP once (`careXp`, new rows only); skate rope 3 rounds, Done ends that round only | `core/test/tight.mjs` swim 39 / skate 41, dayrecords |
+| R3 | Skate jump gate and landing check | Off (`valgusGate`, `landingCheck` false); no move carries `gate` | skate `test/smoke.mjs` |
+| E-1 | Found while building: after a stop mid–round 2 the resume counted round 2 as done and ran the rest of it as round 3 (also on main) | `planResume` passes the logged expected-per-round to `mainRoundsFromLedger` | `core/test/rounds.mjs` resume case |
+| E-2 | Stretch finish: Back to Today shrank to 18 px when "Next part" is the main button | Back to Today stays 22 px on 64 px, calm colour | `core/test/design.mjs` §9 |
+| E-3 | Found in the browser walk: the rest between timed holds (stretch) and rope rounds said "Switch sides" / SWITCH, and the coach said "hold 2" for rope | Rest title "Rest — hold N next" / "Rest — round N next", ring word REST, the coach says "round" for rope | `core/test/tight.mjs` (rope rest title, skate 42); browser walk |
+| RV-1 | Review: a pain stop in the stretch did not clear the held light, so the main set skipped the Body Check | `heldLightToday` reads every sitting today | `core/test/dayrecords.mjs` held-light block |
+| RV-2 | Review: "still tight?" after rope ran 12 min of rope; an extra round of a timed-hold stretch ran 90 s straight | no tight card after an open-ended part; one more hold | `core/test/tight.mjs` §12 (fails on the old code) |
+| RV-3 | Review: Done in the rest between stretch holds ended the move as ½ | Done starts the next hold; Skip / Back end it | `core/test/tight.mjs` §12 (fails on the old code) |
+| RV-4 | Review: step-up window shown after a pain stop | hidden on a safety stop | `core/test/steps.mjs` |
+| RV-5 | Review: care day counted against today's menu, so a step change (or an older weekday Recovery) re-read it as short | counted against the saved `expectedWork` and its own ledger | `core/test/dayrecords.mjs` (fails on the old code) |
+| RV-6 | Review: spoken "Time" dropped while the coach counts; no PIN reason for the step actions | words wait for a gap (cue at zero); `GATE_REASON` entries | `core/test/session.mjs` R1 |
+| RV-7 | User check after the PRs opened: the finish-screen Coach's Quiz (`SESSION_QUIZ`) still asked about old moves (swim 11 of 18 questions: Superman, Squats, Hollow Tuck Flutter, Scap Pull-Up + Dead Hang, Clean Pull-Ups, Pallof Press, Jump Rope, Hip Hinge, Dead Bug, ankle/reach; skate 10 of 18 + 3 principles + 2 rank stories, incl. the removed jump-gate rule). Rev 5 said the quiz moves to the new week; only the Quiz Deck did | Fix plan Rev 6 (approved 2026-12-07): questions rewritten to week moves, right answers from each move's own cue / watch-for / fix / transfer; id kept where the lesson is the same, new id where it changed (swim turnout, landing, nordic, archdrop; skate nordic, spinholds, airplane, toewalk). Skate smoke check now asks the whole quiz about skating (Monday's draw is the shared Nordic question) | `core/test/invariants.mjs` "no quiz question names a move the week no longer runs": fails on the old data (swim 9, skate 11 places), passes now; browser walk 6 of 6 sizes |
+| RV-8 | User check: P10 says every new move has cue, parentWatch, fix and transfer; the stretch and Sunday moves had a cue only (swim 21, skate 22; skate Superman and Active Split Slide had kid wording only, so the Library card showed no watch-for); no P10 test existed | Watch-for, fix and transfer written per Q1 A (plan cues, stretch and Sunday rules, reused week-move texts) on every stretch and Sunday move | `core/test/invariants.mjs` P10 block (move pool, Library fields, a mastered stretch cue unlocks its fix question): fails on the old data, passes now |
+| RV-9 | Your call 1 (Rev 7, 1A): the Independence Ladder listed old moves (swim 6 of 7, skate 7 of 7), so the form-check "key move" boost never fired | `TOP7` = the 7 main-set stations (Power, Front, Side, Twist, Hip, Back, Physio), `TOP7_OF` for power / physio moves; form-check boost by station | `core/test/design.mjs` Ladder check |
+| RV-10 | Your call 2 (Rev 7, 2A, swim): Front step 5 had no ball, but the station tip and watch-for name the ball | step 5 = "Hollow Hold, Ball Between the Feet, Streamline Arms, Small Kicks" | swim `test/smoke.mjs` week check |
+| RV-11 | Your call 3 (Rev 7, 3A): Today block rows said 3 / 15 min (work seconds) under parts saying 4 / 19 min | block minutes from `estimateSessionSecs` of the block (`dayPlanState`) | `core/test/dayrecords.mjs` block = part, 18 day × light cases |
+| RV-12 | Your call 4 (Rev 7, 4A): standing rules named removed gates, blocks and moves (skate 6 of 7, swim 2 of 4) | true lines kept; stale lines replaced with the plan file's rules (jump sets, clean pull-ups, stretch, Sunday) | `core/test/invariants.mjs` standing-rules check |
+| RV-13 | Your note on item 5 (Rev 7, skate): the Sunday hold is Hip CARs, not hip circles | renamed; cue "Gentle, controlled rotations."; watch / fix for a controlled rotation; dose 3 each way each leg kept | skate `test/smoke.mjs` Sunday list + Hip CARs check |
+| RV-14 | Found while testing Rev 7: `design.mjs` Today section failed on a real Monday (also on origin/main) — sessions run earlier in the file marked Monday "Completed" | the Today section sets those session records aside and puts them back after | `core/test/design.mjs` green on Monday 2026-12-07 |
+| RV-15 | Your updated plan file (2026-12-07) renames about 50 week moves and 5 station labels ("Hip circles" → Hip CARs was the same kind of issue); approved as Rev 8 option A | every week name, label, step-1 tip and move tip from the file; "press" → "push" in tips; short quiz cards (≤ 60) for long tips; quiz and rank lines reworded, ids kept; renamed Sunday moves keep their how-to | swim / skate `test/smoke.mjs` Rev 8 block (names, tips, doses, labels); `core/test/invariants.mjs` retired names: fails on Rev 7 (swim 4, skate 8 quiz or rank lines), passes now |
+| RV-16 | Needs-a-look rows 1–7: towel toe curl (skate), standing sleeper stretch (swim), calf raise on a step, Pallof step 5 single leg (both), wall walk up, down and across (swim), half turn on two feet (skate) | the file's move and tip; toe curl has its own watch-for, fix and transfer; sleeper 3 × 20 s each arm, watch / fix say "push"; Tue / Fri gear lists "Step" | smoke Rev 8 block, needs-a-look checks |
+| RV-17 | Your answer 2: band toe walk "on the toes" is toes forward, not tiptoe | tip "Band just above the ankles; toes forward; one hand on the kitchen counter.", dose "20 steps (10 each way)" | smoke: tip has "toes forward", not "on the toes" |
+| RV-18 | Step 1 now has its own tip, so `steps.mjs` "tip as its cue" failed (it pinned the station tip on step 1) | test reads step 1's own tip, else the station tip; new check: step 3 shows the station tip | `core/test/steps.mjs` 72 checks |
+| RV-19 | Your answer 3: the Saturday split check (cm) | not built in PR 1; moves to PR 2 (weekly report) | — |
+| Q10 | No feature map / check | FEATURES.md "Feature map" + `feature_check.py` step in `.github/workflows/test.yml` | CI on the PR |
+| Tests | Tests pinned the old plan (skill block on every light, lead-in list, Sunday 10–14 min and 0 XP, session lengths, week side check, skate gate weeks) | Rewritten to the round 16 plan; cut-short and rep-check tests pinned to a weekday | `npm test` green, both apps |
+| Docs | FEATURES.md lines on bar moves, library count, care-day XP, Sunday plan, session lengths (swim), valgus gate (skate) | Marked superseded, new "Home plan round 16" section | — |
+
+Regression table (FEATURES.md before → after this round):
+
+| Feature | care-days … prize-lock manifest → round 16 | Note |
+|---|---|---|
+| Finish screen order, quiz, kid line, sizes | kept | + step-up window after warm-up / main set; stretch finish offers the next part |
+| Coach's Quiz and principle content | intentionally changed (Rev 6) | asks about the week's moves; quiz rules, XP prices and ledger unchanged; kept ids keep her mastered marks |
+| Move Library card | kept | every move now shows cue, watch-for, fix and transfer (P10) |
+| Independence Ladder rows | intentionally changed (Rev 7, 1A) | 7 stations, not old moves; L1–L5 and PIN kept; old marks stay saved |
+| Standing rules card | intentionally changed (Rev 7, 4A) | rules of this week only |
+| Today block minutes | intentionally changed (Rev 7, 3A) | same estimate as the parts |
+| Week move names, station labels, tips | intentionally changed (Rev 8) | the updated plan file's names and tips; doses, timings, XP, ladder and steps unchanged; Tue / Fri gear + Step |
+| Session screen controls, ring, left panel, Back a move | kept | panel and Back follow the round's move |
+| Bar lead-in | kept | the one lead-in move is Pull-Ups |
+| Today screen | kept | + Stretch · Warm-up · Main set, All together |
+| Body Check | kept | light holds for the day across parts |
+| Care days, Still tight | kept | Sunday 90 XP (R2 A); weekday Recovery content (Q8) |
+| Sunday plan, session lengths | intentionally changed | round 16 plan; skate Hip CARs (Rev 7, your note) |
+| Skate valgus gate | intentionally removed | R3 A |
+| XP, status, prizes | kept | except stretch and Sunday 90 (Q6) |
+| Coaching ladder | kept | Station steps card under it |
+| Grown-up gate deny-by-default | kept | 3 new gated actions; 6 new ungated kid actions |
+| core/ identical, sw.js bump | kept | v38 / v34 |
