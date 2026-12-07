@@ -522,3 +522,31 @@ Regression table (FEATURES.md before → after this round):
 | Coaching ladder | kept | Station steps card under it |
 | Grown-up gate deny-by-default | kept | 3 new gated actions; 6 new ungated kid actions |
 | core/ identical, sw.js bump | kept | v38 / v34 |
+
+## Round 2026-12-07 — Home plan round 16 (PR 2: weekly report by mail)
+Plan file PR 2 (W1–W3) plus the Saturday split check moved here by RV-19. Plan v2 approved 2026-12-07: "weekly answers" = mood and reflection; each exercise's status (time, done / partial / missed); after Sunday's exercise she can send the report to a parent, and on Monday when Sunday was not done (your words); D1–D6 all A; Q1 A (limit 2,000 characters / 50 lines), Q2 A (stop checks sync like other checks). Branch `claude/r16-report` in both repos from main; `core/` identical (diff -rq empty). sw.js swim v38 → v39, skate v34 → v35. Tests written first: actions, design, interaction, report and steps failed on main (10 runs per repo), pass now.
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| W1 W3 | No weekly summary for a parent | "Weekly report" card (Grown-up › Overview): stretches, sessions, one line per station or move with done · partial · missed, steps and asks, split check, Body Check and pain, her answers; numbers from saved records only; ≤ 2,000 characters / 50 lines | `core/test/report.mjs` swim 136 / skate 127 (a seeded week section by section; a busy week 1,806 / 1,938 characters) |
+| W2 D2 | No way to send it | Parent email saved once (PIN); "Email it" opens a mailto with the URL-encoded subject and body, CRLF lines, no server | `core/test/report.mjs` mailto block; `core/test/interaction.mjs`; browser walk |
+| D1 | She could not send it herself | "📬 Send this week's report to a grown-up", no PIN: Sunday recovery finish screen, Today after Sunday's recovery, Monday's Today when Sunday was not done; gone once tapped | `core/test/interaction.mjs` 42; browser walk 6 of 6 sizes |
+| D3 RV-19 | Saturday split check (cm, each split) had no place | Coaching "Split check" card (PIN): left front, right front, middle; Saturday stretch row says "Split check today — a grown-up measures"; per athlete and in the backup | `core/test/report.mjs` split store, import and change; walk |
+| D4 | Step changes and answered asks left no trace | step log in the steps store: set, asked, approved, not yet, with before → after | `core/test/steps.mjs` 83 |
+| D5 Q2 | A Body Check ending on "Stop — back to Today" saved nothing | saved in the Body Check log (not the day's check); the grown-up Body Check card counts it; the existing sync copies it like any check that was not green | `core/test/actions.mjs` stop-check block (398) |
+| D6 | "Missed" had to cover moves never reached | missed = ⏭ + moves a started session asked for and never reached, from the session's saved ask; a move that changes by round and was never reached is counted on its own line, not guessed; warm-up moves not reached counted from the day's saved ask | `core/test/report.mjs` not-reached blocks |
+| Q1 | The busy-week report ran over the planned 1,500 characters / 40 lines (swim 1,806 / 44) | your pick: limit 2,000 / 50; the warm-up becomes one total line only when its lines would run over | `core/test/report.mjs` busy week |
+
+Regression table (FEATURES.md before → after this PR):
+
+| Feature | round 16 PR 1 → PR 2 | Note |
+|---|---|---|
+| Finish screen | kept | + her send button after Sunday recovery |
+| Today screen | kept | + send button Sunday / Monday; Saturday split-check line |
+| Grown-up Overview | kept | + Weekly report card, parent email |
+| Grown-up Coaching | kept | + Split check card |
+| Station steps and asks | kept | + step log (nothing she or the grown-up sees changes) |
+| Body Check | kept | stop checks now saved in the log; the grown-up Body Check card counts them |
+| Grown-up gate deny-by-default | kept | 3 new gated actions (saveParentEmail, emailReport, saveSplitCheck), 1 new ungated (sendWeeklyReport) |
+| Backup | kept | + split key, parent email, step log |
+| core/ identical, sw.js bump | kept | v39 / v35 |
