@@ -485,6 +485,12 @@ Plan file "plan-v1-home-plan-r16" approved (D17 A, D18 A, D19 A); build plan Rev
 | RV-6 | Review: spoken "Time" dropped while the coach counts; no PIN reason for the step actions | words wait for a gap (cue at zero); `GATE_REASON` entries | `core/test/session.mjs` R1 |
 | RV-7 | User check after the PRs opened: the finish-screen Coach's Quiz (`SESSION_QUIZ`) still asked about old moves (swim 11 of 18 questions: Superman, Squats, Hollow Tuck Flutter, Scap Pull-Up + Dead Hang, Clean Pull-Ups, Pallof Press, Jump Rope, Hip Hinge, Dead Bug, ankle/reach; skate 10 of 18 + 3 principles + 2 rank stories, incl. the removed jump-gate rule). Rev 5 said the quiz moves to the new week; only the Quiz Deck did | Fix plan Rev 6 (approved 2026-12-07): questions rewritten to week moves, right answers from each move's own cue / watch-for / fix / transfer; id kept where the lesson is the same, new id where it changed (swim turnout, landing, nordic, archdrop; skate nordic, spinholds, airplane, toewalk). Skate smoke check now asks the whole quiz about skating (Monday's draw is the shared Nordic question) | `core/test/invariants.mjs` "no quiz question names a move the week no longer runs": fails on the old data (swim 9, skate 11 places), passes now; browser walk 6 of 6 sizes |
 | RV-8 | User check: P10 says every new move has cue, parentWatch, fix and transfer; the stretch and Sunday moves had a cue only (swim 21, skate 22; skate Superman and Active Split Slide had kid wording only, so the Library card showed no watch-for); no P10 test existed | Watch-for, fix and transfer written per Q1 A (plan cues, stretch and Sunday rules, reused week-move texts) on every stretch and Sunday move | `core/test/invariants.mjs` P10 block (move pool, Library fields, a mastered stretch cue unlocks its fix question): fails on the old data, passes now |
+| RV-9 | Your call 1 (Rev 7, 1A): the Independence Ladder listed old moves (swim 6 of 7, skate 7 of 7), so the form-check "key move" boost never fired | `TOP7` = the 7 main-set stations (Power, Front, Side, Twist, Hip, Back, Physio), `TOP7_OF` for power / physio moves; form-check boost by station | `core/test/design.mjs` Ladder check |
+| RV-10 | Your call 2 (Rev 7, 2A, swim): Front step 5 had no ball, but the station tip and watch-for name the ball | step 5 = "Hollow Hold, Ball Between the Feet, Streamline Arms, Small Kicks" | swim `test/smoke.mjs` week check |
+| RV-11 | Your call 3 (Rev 7, 3A): Today block rows said 3 / 15 min (work seconds) under parts saying 4 / 19 min | block minutes from `estimateSessionSecs` of the block (`dayPlanState`) | `core/test/dayrecords.mjs` block = part, 18 day × light cases |
+| RV-12 | Your call 4 (Rev 7, 4A): standing rules named removed gates, blocks and moves (skate 6 of 7, swim 2 of 4) | true lines kept; stale lines replaced with the plan file's rules (jump sets, clean pull-ups, stretch, Sunday) | `core/test/invariants.mjs` standing-rules check |
+| RV-13 | Your note on item 5 (Rev 7, skate): the Sunday hold is Hip CARs, not hip circles | renamed; cue "Gentle, controlled rotations."; watch / fix for a controlled rotation; dose 3 each way each leg kept | skate `test/smoke.mjs` Sunday list + Hip CARs check |
+| RV-14 | Found while testing Rev 7: `design.mjs` Today section failed on a real Monday (also on origin/main) — sessions run earlier in the file marked Monday "Completed" | the Today section sets those session records aside and puts them back after | `core/test/design.mjs` green on Monday 2026-12-07 |
 | Q10 | No feature map / check | FEATURES.md "Feature map" + `feature_check.py` step in `.github/workflows/test.yml` | CI on the PR |
 | Tests | Tests pinned the old plan (skill block on every light, lead-in list, Sunday 10–14 min and 0 XP, session lengths, week side check, skate gate weeks) | Rewritten to the round 16 plan; cut-short and rep-check tests pinned to a weekday | `npm test` green, both apps |
 | Docs | FEATURES.md lines on bar moves, library count, care-day XP, Sunday plan, session lengths (swim), valgus gate (skate) | Marked superseded, new "Home plan round 16" section | — |
@@ -496,12 +502,15 @@ Regression table (FEATURES.md before → after this round):
 | Finish screen order, quiz, kid line, sizes | kept | + step-up window after warm-up / main set; stretch finish offers the next part |
 | Coach's Quiz and principle content | intentionally changed (Rev 6) | asks about the week's moves; quiz rules, XP prices and ledger unchanged; kept ids keep her mastered marks |
 | Move Library card | kept | every move now shows cue, watch-for, fix and transfer (P10) |
+| Independence Ladder rows | intentionally changed (Rev 7, 1A) | 7 stations, not old moves; L1–L5 and PIN kept; old marks stay saved |
+| Standing rules card | intentionally changed (Rev 7, 4A) | rules of this week only |
+| Today block minutes | intentionally changed (Rev 7, 3A) | same estimate as the parts |
 | Session screen controls, ring, left panel, Back a move | kept | panel and Back follow the round's move |
 | Bar lead-in | kept | the one lead-in move is Pull-Ups |
 | Today screen | kept | + Stretch · Warm-up · Main set, All together |
 | Body Check | kept | light holds for the day across parts |
 | Care days, Still tight | kept | Sunday 90 XP (R2 A); weekday Recovery content (Q8) |
-| Sunday plan, session lengths | intentionally changed | round 16 plan |
+| Sunday plan, session lengths | intentionally changed | round 16 plan; skate Hip CARs (Rev 7, your note) |
 | Skate valgus gate | intentionally removed | R3 A |
 | XP, status, prizes | kept | except stretch and Sunday 90 (Q6) |
 | Coaching ladder | kept | Station steps card under it |

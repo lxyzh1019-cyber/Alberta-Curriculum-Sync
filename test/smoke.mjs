@@ -4879,6 +4879,14 @@ const SPORT_STRETCH = "Ankle Stretch: Sit on the Feet, Knees Lifted";
      "the morning stretch is the plan's nine moves, with this app's sport stretch (" + SPORT_STRETCH + ")");
   const mornMin = engine.estimateSessionSecs([{ name: "Stretch", block: "morning", rounds: 1, exercises: data.MORNING }]) / 60;
   ok(Math.abs(mornMin - 13) <= 2, "the stretch is about 13 min (" + mornMin.toFixed(1) + ")");
+  // Decision 2A: Front step 5 is the plan's whole line — hollow hold, ball
+  // between the feet, streamline arms, small kicks — so the station's tip and
+  // watch-for ("ball must not drop", "the ball drops") are true at step 5 too.
+  const front5 = data.STEPS.front.levels[4].name;
+  ok(front5 === "Hollow Hold, Ball Between the Feet, Streamline Arms, Small Kicks",
+     "Front step 5 is the plan's line: " + front5);
+  ok(/ball/i.test(data.STEPS.front.tip) && /ball/i.test(data.STEPS.front.watch) && /ball/i.test(front5),
+     "and the ball the tip and watch-for name is in step 5");
   localStorage.clear(); store.migrate();
 }
 }

@@ -283,11 +283,11 @@ export const LIGHT_ROUNDS = Object.fromEntries(
 export const VALGUS_FLOOR = "Drop-and-Stick";
 export const VALGUS_PROGRESSIONS = ["Box Jump", "Box Jump-Down", "Bosu Squat", "Depth Jump", "Broad Jump"];
 
-/* Top-7 exercises tracked on the Independence Ladder. */
-export const TOP7 = [
-  "Hollow Tuck Flutter", "Clean Pull-Ups", "Glute Bridge March",
-  "Superman", "Single-Leg Balance Reach", "Pallof Press", "Drop-and-Stick"
-];
+/* The Independence Ladder (round 16, decision 1A): the main set's seven
+   stations as the plan's main-set table names them. A core station's moves
+   carry the name as their stationLabel; the power and physio moves are listed
+   in TOP7_OF, below the moves. */
+export const TOP7 = ["Power", "Front", "Side", "Twist", "Hip", "Back", "Physio"];
 
 /* The one question the coach asks out loud at the end of the skill block. The
    options live HERE, beside the answer, because they used to be hardcoded in
@@ -378,7 +378,7 @@ export const STEPS = {
     transfer: "A flat body line in the water",
     levels: [{ name: "Dead Bug Ball Squeeze Hold" }, { name: "Dead Bug Single-Arm Reach" },
       { name: "Dead Bug Reach with 0.5 L Bottle" }, { name: "Dead Bug, 1 L Bottle Overhead, Legs Take Turns" },
-      { name: "Hollow Hold, Streamline Arms, Small Kicks" }] },
+      { name: "Hollow Hold, Ball Between the Feet, Streamline Arms, Small Kicks" }] },
   sideplank: { label: "Side", tip: "Bottle on the top hip must not fall", area: 6,
     watch: "Hips sag or the bottle falls", fix: "Knees down; shorter hold",
     transfer: "Steady body roll in freestyle",
@@ -486,6 +486,10 @@ const PHYSIO_R3_O = ({ name: "Split-Stance Pallof Press, Drawing an 8", block: "
   parentWatch: "The hips turn with the hands", fix: "Smaller 8; step closer to the anchor",
   transfer: "A steady middle in every stroke" });
 const PHYSIO = XR(PHYSIO_R1_O, [PHYSIO_R1_O, PHYSIO_R2_O, PHYSIO_R3_O]);
+// The Ladder row of each power and physio move (TOP7, above).
+export const TOP7_OF = Object.fromEntries([
+  ...[PULL, CALF, NORDIC, STREAMLINE_JUMP_O, SQUAT_JUMP_O, TURN_OUT_O, TURN_IN_O].map(o => [o.name, "Power"]),
+  ...[PHYSIO_R1_O, PHYSIO_R2_O, PHYSIO_R3_O].map(o => [o.name, "Physio"])]);
 
 /* ---- the morning stretch (Mon–Sat, about 13 min) ---- */
 const M = (o) => X({ block: "morning", driver: "time", ...o });
@@ -603,9 +607,10 @@ export const DAYS = {
 
 export const STANDING_RULES = [
   "No-Debt / Stop: a missed day is never doubled. Quality over quantity.",
-  "Jump rope: single / no-pool days only — never double-pool days.",
+  "Pull-Ups: full hang to chin over the bar; count clean reps only.",
   "Parent Echo: hum/count out loud on anti-extension holds. Can't hear it = the rep doesn't count.",
-  "Coordination / sprint always FRESH — first after warm-up, never to fatigue."
+  "Stretch: no pressing by a parent; she says a number 0–10 and stays at 6–7.",
+  "Sunday: never roll the low back or neck; massage gun by a parent only."
 ];
 
 export const ENGAGEMENT_SYSTEMS = {
