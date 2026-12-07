@@ -490,18 +490,18 @@ const PHYSIO = XR(PHYSIO_R1_O, [PHYSIO_R1_O, PHYSIO_R2_O, PHYSIO_R3_O]);
 /* ---- the morning stretch (Mon–Sat, about 13 min) ---- */
 const M = (o) => X({ block: "morning", driver: "time", ...o });
 export const MORNING = [
-  M({ name: "Warm Up: March or Jumping Jacks", work: 60, dose: "60 s", cue: "Get warm before you stretch." }),
+  M({ name: "Warm Up: March or Jumping Jacks", work: 60, dose: "60 s", parentWatch: "Stopping before 60 s", fix: "Keep moving the full 60 s", transfer: "A warm body stretches further, safely", cue: "Get warm before you stretch." }),
   M({ name: "Front Split, Left Leg Front", work: 90, timedSets: 3, setRest: 10, dose: "3 × 30 s, 10 s rest", area: 14,
-      cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
+      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "A long, free kick from the hip", cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
   M({ name: "Front Split, Right Leg Front", work: 90, timedSets: 3, setRest: 10, dose: "3 × 30 s, 10 s rest", area: 14,
-      cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
+      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "A long, free kick from the hip", cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
   M({ name: "Middle Split", work: 90, timedSets: 3, setRest: 10, dose: "3 × 30 s, 10 s rest", area: 7,
-      cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
-  M({ name: "Frog Stretch", work: 70, dose: "70 s", area: 7, cue: "Knees on the tape line." }),
-  M({ name: "Ankle Stretch: Sit on the Feet, Knees Lifted", work: 70, dose: "70 s", area: 10, cue: "Sit on the feet; lift the knees slowly." }),
-  M({ name: "Kneeling Lat Stretch on a Bench", work: 60, dose: "60 s", area: 11, cue: "Bottle in the hands, arms in one line." }),
-  M({ name: "Doorway Chest Stretch", work: 60, eachSide: true, dose: "30 s each side", area: 5, cue: "Elbow on the tape mark." }),
-  M({ name: "Upper-Back Extension over a Foam Roller", work: 60, dose: "60 s", area: 11, cue: "Hips stay down." })
+      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "Open hips for the breaststroke kick", cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
+  M({ name: "Frog Stretch", work: 70, dose: "70 s", area: 7, parentWatch: "Knees off the tape line, or pain past 7", fix: "Knees back on the line; ease to 6–7", transfer: "Open hips for the breaststroke kick", cue: "Knees on the tape line." }),
+  M({ name: "Ankle Stretch: Sit on the Feet, Knees Lifted", work: 70, dose: "70 s", area: 10, parentWatch: "Pain in the ankle past 7, or knees lifted fast", fix: "Lift the knees less, slower", transfer: "Pointed feet for a stronger kick", cue: "Sit on the feet; lift the knees slowly." }),
+  M({ name: "Kneeling Lat Stretch on a Bench", work: 60, dose: "60 s", area: 11, parentWatch: "Arms out of one line, or low back sags", fix: "Bottle back in line; chest down less", transfer: "A long reach in streamline", cue: "Bottle in the hands, arms in one line." }),
+  M({ name: "Doorway Chest Stretch", work: 60, eachSide: true, dose: "30 s each side", area: 5, parentWatch: "Elbow off the tape mark, or a pinch", fix: "Elbow on the mark; step through less", transfer: "An open chest for the arm recovery", cue: "Elbow on the tape mark." }),
+  M({ name: "Upper-Back Extension over a Foam Roller", work: 60, dose: "60 s", area: 11, parentWatch: "The hips lift", fix: "Hips down; smaller bend", transfer: "A flat upper back in streamline", cue: "Hips stay down." })
 ];
 export const MORNING_RULES = [
   "No pressing by a parent.",
@@ -581,20 +581,20 @@ export const DAYS = {
     equipment: ["Foam roller", "Massage gun (parent-operated)", "Mat"],
     safety: "Roller slow (2–3 cm/sec), pause on tender spots. NEVER roll the low back or neck. Massage gun is PARENT-OPERATED only, lowest speed, big muscles only.",
     recovery: [
-      { name: "Calves — foam roller", area: 15, dose: "60s/side", cue: "Roll ankle to knee, slow. Stop on tight spots, breathe.", why: "Kick and calf-raise volume lands here." },
-      { name: "Front of thigh — foam roller", area: 8, dose: "60s/side", cue: "Roll hip to knee, slow. Stop on tight spots, breathe.", why: "Jump days." },
-      { name: "Glutes — foam roller", area: 13, dose: "45s/side", cue: "Sit on it, ankle on knee, lean that way, roll slowly.", why: "Bridges and landings." },
-      { name: "Upper back — foam roller", area: 11, dose: "60s", cue: "Arms crossed, roll slowly. Never on the low back.", why: "Pull work." },
-      { name: "Touch-up — massage gun (parent)", work: 120, dose: "2 min", cue: "Lowest speed, comfort not pain. No spine or neck.", why: "Parent only." }
+      { name: "Calves — foam roller", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Fresh calves for kick and push-offs", area: 15, dose: "60s/side", cue: "Roll ankle to knee, slow. Stop on tight spots, breathe.", why: "Kick and calf-raise volume lands here." },
+      { name: "Front of thigh — foam roller", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Fresh legs for push-offs", area: 8, dose: "60s/side", cue: "Roll hip to knee, slow. Stop on tight spots, breathe.", why: "Jump days." },
+      { name: "Glutes — foam roller", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Loose hips for the kick", area: 13, dose: "45s/side", cue: "Sit on it, ankle on knee, lean that way, roll slowly.", why: "Bridges and landings." },
+      { name: "Upper back — foam roller", parentWatch: "Rolling onto the low back or neck", redFlag: "Stay between the shoulder blades", transfer: "A flat upper back in streamline", area: 11, dose: "60s", cue: "Arms crossed, roll slowly. Never on the low back.", why: "Pull work." },
+      { name: "Touch-up — massage gun (parent)", parentWatch: "Gun on the spine or neck, or it hurts", redFlag: "Lowest speed; on the muscle only", transfer: "An easier start to the new week", work: 120, dose: "2 min", cue: "Lowest speed, comfort not pain. No spine or neck.", why: "Parent only." }
     ],
     recoveryHolds: [
-      X({ name: "Sleeper Stretch", area: 2, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", cue: "Lie on the side; press the forearm down gently." }),
-      X({ name: "Half-Kneeling Hip Flexor Stretch", area: 7, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", cue: "Squeeze the back glute; hips forward, chest tall." }),
-      X({ name: "Calf Stretch", area: 15, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", cue: "Back heel down, back knee straight." }),
-      X({ name: "Standing Quad Stretch", area: 8, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", cue: "Knees together; hold a wall." }),
-      X({ name: "Easy Streamline Hold", area: 2, block: "recovery", driver: "reps", prescription: { reps: 2, holdSeconds: 20 }, dose: "2 × 20 s", cue: "Easy, long, relaxed." }),
-      X({ name: "Easy Single-Leg Balance", area: 10, block: "recovery", driver: "time", work: 40, eachSide: true, dose: "20 s each leg", cue: "Gentle, quiet foot." }),
-      X({ name: "Crocodile Breathing", area: 12, block: "recovery", driver: "time", work: 120, dose: "2 min", cue: "On your belly: breathe in so your back rises, out slow." })
+      X({ name: "Sleeper Stretch", area: 2, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Pressing hard, or pain in the front of the shoulder", fix: "Press lighter; stop at 6–7", transfer: "Healthy shoulders for a long swim week", cue: "Lie on the side; press the forearm down gently." }),
+      X({ name: "Half-Kneeling Hip Flexor Stretch", area: 7, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Low back arches or the chest leans", fix: "Squeeze the back glute; hips forward less", transfer: "A flat body line in the water", cue: "Squeeze the back glute; hips forward, chest tall." }),
+      X({ name: "Calf Stretch", area: 15, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Back heel lifts or the knee bends", fix: "Shorter step; heel down", transfer: "Free ankles for the kick", cue: "Back heel down, back knee straight." }),
+      X({ name: "Standing Quad Stretch", area: 8, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Knee swings forward or out, or the back arches", fix: "Knees together; hold the wall", transfer: "A loose front of thigh for the kick", cue: "Knees together; hold a wall." }),
+      X({ name: "Easy Streamline Hold", area: 2, block: "recovery", driver: "reps", prescription: { reps: 2, holdSeconds: 20 }, dose: "2 × 20 s", parentWatch: "Shoulders shrug or the back arches", fix: "Arms lower; relax the shoulders", transfer: "Streamline with high hips", cue: "Easy, long, relaxed." }),
+      X({ name: "Easy Single-Leg Balance", area: 10, block: "recovery", driver: "time", work: 40, eachSide: true, dose: "20 s each leg", parentWatch: "The arch drops or the foot rolls in", fix: "Hand on a wall; shorter hold", transfer: "Steady feet for the wall push-off", cue: "Gentle, quiet foot." }),
+      X({ name: "Crocodile Breathing", area: 12, block: "recovery", driver: "time", work: 120, dose: "2 min", parentWatch: "Chest or shoulders rise instead of the back", fix: "Hands under the forehead; slower breaths", transfer: "Calm breathing for long sets", cue: "On your belly: breathe in so your back rises, out slow." })
     ],
     blocks: { warmup: [], main: [] },
     prepMenu: []
@@ -1133,12 +1133,12 @@ export const POSES = {
    already learned gets charged for twice.
    ------------------------------------------------------------ */
 export const SESSION_QUIZ = [
-  { id: "superman", tier: 1, q: "Why do we practise Superman holds on land?", why: "A strong Superman hold = a strong streamline off every wall.", opts: [
-    { t: "To build a long, tight streamline for push-offs", ok: true },
+  { id: "superman", tier: 1, q: "Prone Streamline Hold — small ball between the ankles. Why do we practise it on land?", why: "A long, still streamline on land is the one you push off every wall with.", opts: [
+    { t: "To build a long streamline with high hips", ok: true },
     { t: "To make the catch at the front of the stroke stronger", ok: false },
     { t: "To keep the hips level while one leg is working", ok: false } ] },
 
-  { id: "squat", tier: 1, q: "Squats make your legs stronger. Where does that power show up in the pool?", why: "Every start and turn is a jump — leg power is pool speed.", opts: [
+  { id: "squat", tier: 1, q: "Squat Jumps make your legs springy. Where does that power show up in the pool?", why: "Every start and turn is a jump — leg power is push-off speed.", opts: [
     { t: "Faster starts and turns off the block and wall", ok: true },
     { t: "A longer, straighter body line down the pool", ok: false },
     { t: "More push per kick from the ankles", ok: false } ] },
@@ -1163,40 +1163,40 @@ export const SESSION_QUIZ = [
     { t: "It stops the knees bending too much in the kick", ok: false },
     { t: "It keeps your ankles from getting sore", ok: false } ] },
 
-  { id: "hollow", tier: 1, q: "Hollow Tuck Flutter — ribs down, low back glued to the floor. What is that teaching?", why: "A flutter kick only travels if the middle stays still. Ribs down is the shape you kick from.", opts: [
-    { t: "To hold one straight line while the legs move underneath", ok: true },
+  { id: "hollow", tier: 1, q: "Hollow Hold with streamline arms and small kicks — low back flat on the paper. What is that teaching?", why: "A kick only travels if the middle stays still. A flat back is the line you kick from.", opts: [
+    { t: "A flat body line while the legs kick underneath", ok: true },
     { t: "To breathe out slowly while your legs are working", ok: false },
     { t: "To make your stomach muscles bigger", ok: false } ] },
 
-  { id: "deadhang", tier: 1, q: "Scap Pull-Up + Dead Hang — the shoulders slide DOWN before anything bends. Why?", why: "Your shoulder blades set the position every pull starts from. Bend first and the pull starts from nowhere.", opts: [
-    { t: "Your shoulder blades set the position every pull starts from", ok: true },
-    { t: "It's a stretch, so it loosens the shoulders before you swim", ok: false },
-    { t: "Hanging makes your arms longer so you reach further", ok: false } ] },
+  { id: "turnout", tier: 1, q: "Band Shoulder Turn-Out — elbow stays on your side. Why do swimmers do it?", why: "Your arms turn over thousands of times a week. Turning out slow, elbow on your side, keeps the shoulder healthy for all of them.", opts: [
+    { t: "Healthy shoulders for a long swim week", ok: true },
+    { t: "Bigger arms so each pull is stronger", ok: false },
+    { t: "Looser shoulders so you reach further", ok: false } ] },
 
-  { id: "pullups", tier: 1, q: "Clean Pull-Ups — no swinging, no kipping. What does the \u201cclean\u201d part build?", why: "A pull you control is a pull that travels. A swing borrows from your legs and teaches your arms nothing.", opts: [
+  { id: "pullups", tier: 1, q: "Pull-Ups — full hang, chin over the bar, clean reps only. What does the “clean” part build?", why: "A pull you control is a pull that travels. A swing borrows from your legs and teaches your arms nothing.", opts: [
     { t: "The pulling shape your stroke actually starts from", ok: true },
     { t: "Grip strength for holding on to the wall", ok: false },
     { t: "Bigger arms, so the pull is stronger", ok: false } ] },
 
-  { id: "pallof", tier: 1, q: "Pallof Press — the band tries to twist you and you don't let it. What is that for?", why: "One arm pulls at a time. Anti-twist is what stops your whole body snaking after it.", opts: [
+  { id: "pallof", tier: 1, q: "Half-Kneeling Pallof Press — the band pulls and your hands stay on the tape line. What is that for?", why: "One arm pulls at a time. Anti-twist is what stops your whole body snaking after it.", opts: [
     { t: "Staying straight in the water while one arm pulls", ok: true },
     { t: "Making your flip turn spin faster", ok: false },
     { t: "Making one side of your arms stronger than the other", ok: false } ] },
 
-  { id: "jumprope", tier: 1, q: "Jump Rope — off the toes, quiet, tall. Why does Coach want it QUIET?", why: "Quiet is springy. A loud landing is a leg absorbing the jump instead of returning it.", opts: [
-    { t: "Quiet means the ankles are springing, not crashing", ok: true },
+  { id: "landing", tier: 1, q: "Drop Landing — land and hold 2 seconds. Why does Coach want it QUIET?", why: "Quiet is soft and strong. The same legs push you off every start and turn.", opts: [
+    { t: "Quiet means soft, strong legs, not a crash", ok: true },
     { t: "Quiet means you're landing flat, so your legs get a rest", ok: false },
     { t: "Quiet means you're going slowly enough to stay in control", ok: false } ] },
 
-  { id: "hinge", tier: 1, q: "Hip Hinge — flat back, hips travel backwards. What is that protecting?", why: "The hips are built to bend under load. The lower back is not.", opts: [
-    { t: "Your lower back — the hips do the bending, not the spine", ok: true },
-    { t: "Your knees, by keeping them completely straight", ok: false },
+  { id: "nordic", tier: 1, q: "Nordic Lower — lower slowly in one straight line. What is that protecting?", why: "Strong hamstrings guard the knees. The slow lower is where they get strong.", opts: [
+    { t: "Your knees — strong hamstrings guard them", ok: true },
+    { t: "Your ankles, by keeping them stiff", ok: false },
     { t: "Your shoulders, by keeping them pulled down", ok: false } ] },
 
   { id: "fixstreamline", tier: 2, after: "superman", q: "Your streamline keeps coming apart off the wall. Which land move goes after that?", why: "Fix the shape where you can hold it still, then take it to the wall.", opts: [
-    { t: "Superman holds — the very same long, tight shape", ok: true },
-    { t: "Squats — you need a harder push off the wall", ok: false },
-    { t: "Band Pass-Through — looser shoulders would help", ok: false } ] },
+    { t: "Prone Streamline Hold — the very same long shape", ok: true },
+    { t: "Squat Jumps — you need a harder push off the wall", ok: false },
+    { t: "Band Shoulder Turn-Out — your shoulders need work", ok: false } ] },
 
   { id: "busykick", tier: 2, after: "toes", q: "Your kick feels busy but you aren't going anywhere. What's the most likely reason?", why: "A kick from the knee with a loose ankle is a lot of splashing and no push. It starts at the hip and finishes through a long, pointed foot.", opts: [
     { t: "It's coming from the knee, with the ankle flopping", ok: true },
@@ -1208,18 +1208,18 @@ export const SESSION_QUIZ = [
     { t: "Push harder, the last round is where the gains are", ok: false },
     { t: "Skip ahead and come back to it at the end", ok: false } ] },
 
-  { id: "ankletalk", tier: 2, after: "balance", q: "You feel Single-Leg Balance mostly in your ankle, not your hip. What does that tell you?", why: "A busy ankle means the hip has stopped doing its job. Shorten the reach until the hip takes it back.", opts: [
-    { t: "The foot is fighting for balance — reach shorter and slow down", ok: true },
-    { t: "It's working exactly right; ankles are what balance is for", ok: false },
-    { t: "You're ready for the harder eyes-closed version", ok: false } ] },
+  { id: "archdrop", tier: 2, after: "balance", q: "Single-Leg Balance — your arch keeps dropping and the foot rolls in. What do you change?", why: "Arch lifted is the whole move. If it drops, make it easier until it stays up.", opts: [
+    { t: "Open your eyes, or go one step down", ok: true },
+    { t: "Nothing — ankles are what balance is for", ok: false },
+    { t: "Move up to the eyes-closed version", ok: false } ] },
 
   { id: "bracewhen", tier: 2, after: "core", q: "Why brace your middle BEFORE the hard part, not during it?", why: "A middle braced late has already bent, and the power leaked out through the bend.", opts: [
     { t: "Brace late and it has already bent — the power leaked", ok: true },
     { t: "Bracing after means you get one more breath in first", ok: false },
     { t: "It makes no difference as long as you brace at some point", ok: false } ] },
 
-  { id: "deadbugback", tier: 2, after: "hollow", q: "Dead Bug — your low back keeps lifting off the floor. What do you change?", why: "Shorten the reach until the back stays down. The range you can hold is the range that's training you.", opts: [
-    { t: "Make the reach smaller until the back stays glued down", ok: true },
+  { id: "deadbugback", tier: 2, after: "hollow", q: "Dead Bug Single-Arm Reach — your low back keeps lifting off the paper. What do you change?", why: "Go one step down and reach slower. The range you can hold flat is the range that's training you.", opts: [
+    { t: "Go one step down and reach slower", ok: true },
     { t: "Press harder into the floor with your arms", ok: false },
     { t: "Speed up, so the back has no time to lift", ok: false } ] }
 ];
