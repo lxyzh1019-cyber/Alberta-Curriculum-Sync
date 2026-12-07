@@ -32,6 +32,7 @@ export const STORAGE_KEYS = {
   learning:       "swim_learning_records",
   ladder:         "swim_ladder_rungs",
   stationSteps:   "swim_station_steps_v1",
+  splitCheck:     "swim_split_check_v1",     // round 16 PR 2: the Saturday split check (cm)
   quiz:           "swim_quiz_v1",
   gate:           "swim_gate_state",
   sessions:       "swim_sessions_v2",
