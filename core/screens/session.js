@@ -497,7 +497,7 @@ ${stepAskCard(vm.stepAsk)}
       </div>` : ""}
     </div>` : ""}
     ${vm.chainNext ? `<button type="button" data-action="goChainNext" style="margin-top:14px;display:flex;align-items:center;gap:10px;${kidButton("primary", { big: true })}padding:0 32px;flex-shrink:0;">▶️ Keep going</button>` : ""}
-    <button type="button" data-action="exitSession" style="margin-top:${vm.chainNext ? 0 : 14}px;display:flex;align-items:center;gap:10px;${vm.chainNext ? kidButton("neutral") : kidButton("primary", { big: true })}padding:0 32px;flex-shrink:0;">🏠 ${vm.explore ? "Done looking" : "Back to Today"}</button>
+    <button type="button" data-action="exitSession" style="margin-top:${vm.chainNext ? 0 : 14}px;display:flex;align-items:center;gap:10px;${vm.chainNext ? kidButton("neutral", { big: true }) : kidButton("primary", { big: true })}padding:0 32px;flex-shrink:0;">🏠 ${vm.explore ? "Done looking" : "Back to Today"}</button>
   </div>`;
 }
 

@@ -460,3 +460,46 @@ Plan v1 Rev 3 approved 2026-11-04 (decisions: lock the pick; Towel-Band Catch Pu
 | W-3 | 90/90 Hip Switch: each switch already changes side | 12 switches, one count | smoke.mjs |
 | W-4 | Band Ankle 4-Way, Hip Circles trained one side | both sides | smoke.mjs (64 / 32 reps) |
 | W-5 | Left-then-right moves had no words for what LEFT means | how-to text | data review |
+
+## Round 2026-12-07 — Home plan round 16 (PR 1)
+Plan file "plan-v1-home-plan-r16" approved (D17 A, D18 A, D19 A); build plan Rev 5 approved 2026-12-06 (Q1 A, Q2, Q3 / R1 A, Q4 + 10 s change, Q5 / P7 not built + the girl's step-up ask, Q6 / R2 A, Q7 / R3 A, Q8, Q9 A, Q10 B, 11, 12 / R5 A, 13 / R4 A). Branch `claude/r16-plan` in both repos; `core/` identical (diff -rq empty). sw.js swim v37 → v38, skate v33 → v34. Content only from the plan file.
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| P4 P5 | Old week (warm-up with rope, coordination, 4–5 strength moves, prep / finisher / skill) | Round 16 week in `js/data.js` (both apps): 3-move warm-up × 2 rounds, power + core stations, 40 s, 10 s change | `test/smoke.mjs` ROUND 16 WEEK CHECK (swim 1506, skate 990 assertions) |
+| P3 | One move for every round | `byRound` / `exAtRound`; ledger, left panel, estimate, counts, resume follow the round's move | `core/test/rounds.mjs` 25 |
+| R1 | Counted reps had no reminder | `remindSecs` countdown says "Time" once, never ends the move; paused time does not count | `core/test/session.mjs` 281 (R1 block; the pause check fails on a wall-clock reminder) |
+| P6 Rev 5 | Steps were a note only; no way for her to ask | Station steps card (PIN), session shows the step name + tip, warm-up round 1 one step lower; finish-screen ask, Approve / Not yet behind the PIN; never automatic | `core/test/steps.mjs` 68, `core/test/actions.mjs` 368 |
+| P1 R4 | No stretch; one session per day | Stretch (9 moves, ~13 min, 90 XP once a day) and Today parts (one by one or All together) | `core/test/dayrecords.mjs` 506, `core/test/design.mjs` 3238 |
+| Q8 | Weekday Recovery ran the Sunday menu | Stretch + one easy warm-up round, one step down | `core/test/tight.mjs`, smoke week check |
+| P8 R2 | Sunday 0 XP, ~13 min | New Sunday lists; 90 XP once (`careXp`, new rows only); skate rope 3 rounds, Done ends that round only | `core/test/tight.mjs` swim 39 / skate 41, dayrecords |
+| R3 | Skate jump gate and landing check | Off (`valgusGate`, `landingCheck` false); no move carries `gate` | skate `test/smoke.mjs` |
+| E-1 | Found while building: after a stop mid–round 2 the resume counted round 2 as done and ran the rest of it as round 3 (also on main) | `planResume` passes the logged expected-per-round to `mainRoundsFromLedger` | `core/test/rounds.mjs` resume case |
+| E-2 | Stretch finish: Back to Today shrank to 18 px when "Next part" is the main button | Back to Today stays 22 px on 64 px, calm colour | `core/test/design.mjs` §9 |
+| E-3 | Found in the browser walk: the rest between timed holds (stretch) and rope rounds said "Switch sides" / SWITCH, and the coach said "hold 2" for rope | Rest title "Rest — hold N next" / "Rest — round N next", ring word REST, the coach says "round" for rope | `core/test/tight.mjs` (rope rest title, skate 42); browser walk |
+| RV-1 | Review: a pain stop in the stretch did not clear the held light, so the main set skipped the Body Check | `heldLightToday` reads every sitting today | `core/test/dayrecords.mjs` held-light block |
+| RV-2 | Review: "still tight?" after rope ran 12 min of rope; an extra round of a timed-hold stretch ran 90 s straight | no tight card after an open-ended part; one more hold | `core/test/tight.mjs` §12 (fails on the old code) |
+| RV-3 | Review: Done in the rest between stretch holds ended the move as ½ | Done starts the next hold; Skip / Back end it | `core/test/tight.mjs` §12 (fails on the old code) |
+| RV-4 | Review: step-up window shown after a pain stop | hidden on a safety stop | `core/test/steps.mjs` |
+| RV-5 | Review: care day counted against today's menu, so a step change (or an older weekday Recovery) re-read it as short | counted against the saved `expectedWork` and its own ledger | `core/test/dayrecords.mjs` (fails on the old code) |
+| RV-6 | Review: spoken "Time" dropped while the coach counts; no PIN reason for the step actions | words wait for a gap (cue at zero); `GATE_REASON` entries | `core/test/session.mjs` R1 |
+| Q10 | No feature map / check | FEATURES.md "Feature map" + `feature_check.py` step in `.github/workflows/test.yml` | CI on the PR |
+| Tests | Tests pinned the old plan (skill block on every light, lead-in list, Sunday 10–14 min and 0 XP, session lengths, week side check, skate gate weeks) | Rewritten to the round 16 plan; cut-short and rep-check tests pinned to a weekday | `npm test` green, both apps |
+| Docs | FEATURES.md lines on bar moves, library count, care-day XP, Sunday plan, session lengths (swim), valgus gate (skate) | Marked superseded, new "Home plan round 16" section | — |
+
+Regression table (FEATURES.md before → after this round):
+
+| Feature | care-days … prize-lock manifest → round 16 | Note |
+|---|---|---|
+| Finish screen order, quiz, kid line, sizes | kept | + step-up window after warm-up / main set; stretch finish offers the next part |
+| Session screen controls, ring, left panel, Back a move | kept | panel and Back follow the round's move |
+| Bar lead-in | kept | the one lead-in move is Pull-Ups |
+| Today screen | kept | + Stretch · Warm-up · Main set, All together |
+| Body Check | kept | light holds for the day across parts |
+| Care days, Still tight | kept | Sunday 90 XP (R2 A); weekday Recovery content (Q8) |
+| Sunday plan, session lengths | intentionally changed | round 16 plan |
+| Skate valgus gate | intentionally removed | R3 A |
+| XP, status, prizes | kept | except stretch and Sunday 90 (Q6) |
+| Coaching ladder | kept | Station steps card under it |
+| Grown-up gate deny-by-default | kept | 3 new gated actions; 6 new ungated kid actions |
+| core/ identical, sw.js bump | kept | v38 / v34 |

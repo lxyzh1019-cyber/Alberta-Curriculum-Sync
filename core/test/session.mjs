@@ -31,6 +31,12 @@ const dayWith = (pred) => Object.keys(data.DAYS).find(k => !data.DAYS[k].spa
 const timedDay = dayWith(e => !e.byReps && e.work > 0);
 const repsDay  = dayWith(e => e.byReps);
 ok(timedDay && repsDay, "the plan has timed and rep moves to test on");
+/* A day whose red run has a counted move done in one stretch (one side, one
+   set) — the rep check below stops at the side reached on a two-sided move.
+   Read from the assembled run: a round-16 station takes its move from her step. */
+const oneSetRepsDay = Object.keys(data.DAYS).find(k => !data.DAYS[k].spa
+  && engine.assembleCircuits(k, "red").some(c => c.exercises.some(e => e && e.byReps
+    && (Number(e.prescription && e.prescription.segments) || 1) <= 1)));
 
 /* ---- 1. A Done tap during the move's announcement is a decision, not noise ----
    The coach takes three or four seconds to say "Dead Bug. Three, two, one, go."
@@ -536,7 +542,9 @@ const stopInRoundTwo = (reason) => ({
   store.updateSettings({ coachSpeechOn: false });
   setSpeechDelay(0);
   /* Today's own weekday, so the DAY CARD can be read as well — a resume is only
-     ever offered for today (the No-Debt rule). */
+     ever offered for today (the No-Debt rule). Pinned to a Tuesday (round 16):
+     on a Sunday "today" has no warm-up to cut, and this failed on main too. */
+  const unpinCut = pinClock("2026-09-15T18:00:00Z");   // a Tuesday, noon in Edmonton
   const dayKey = util.edmontonDayKey();
   let cut = null, stop = false;
   await runSession({ dayKey, light: "red", gateUnlocked: true }, {
@@ -594,6 +602,7 @@ const stopInRoundTwo = (reason) => ({
     ok(/data-action="goSessionRedo"/.test(tscreen.todayWide(cardVm)),
        "and offers a button that asks for them back");
   }
+  unpinCut();
   localStorage.clear(); store.migrate();
 }
 
@@ -643,7 +652,7 @@ const stopInRoundTwo = (reason) => ({
   /* Tap Done part-way through the count, answer `answer`, and return the row. */
   const cutAndAnswer = async (answer, seed) => {
     let tapped = null, card = null, html = "", asked = false, spokenBefore = 0;
-    const s = await runSession({ dayKey: repsDay, light: "red", gateUnlocked: true, seed }, {
+    const s = await runSession({ dayKey: oneSetRepsDay, light: "red", gateUnlocked: true, seed }, {
       onTick: (ms, sess) => {
         if (sess.phase === "formcheck") { engine.pickClean(); return; }
         // A one-stretch move (round 16: the first counted warm-up move is now
@@ -1312,6 +1321,43 @@ const stopInRoundTwo = (reason) => ({
     ok(row2 && row2.status === "done" && row2.repsCounted === q.totalReps,
        "and stopping when she chose still counts as done in full (" + (row2 || {}).repsCounted + " of " + q.totalReps + ")");
   }
+}
+
+// ROUND 16 (R1 A): a counted station's reminder countdown. At zero it says
+// "Time" once; it never ends the move (the count runs on, she taps Done), and
+// paused time does not run it down. Shortened to 4 s here so the coach's count
+// outlasts it; the station's real length is restored after.
+{
+  const day = Object.keys(data.DAYS).find(k => Object.values(data.DAYS[k].blocks || {}).some(l => (l || []).some(e => e && e.remindSecs > 0)));
+  ok(!!day, "R1: the week has a counted station with a reminder");
+  const mv = Object.values(data.DAYS[day].blocks).flat().find(e => e && e.remindSecs > 0);
+  const keep = mv.remindSecs;
+  mv.remindSecs = 4;
+  try {
+    let min = Infinity; const zero = new Set();
+    let pausedAt = null, leftAtPause = null, drift = false, pausedOnce = false;
+    const timeBefore = spoken.filter(t => /^Time\./.test(t)).length;
+    await runSession({ dayKey: day, light: "green" }, { onTick: (ms, s) => {
+      if (s.phase === "repcheck") engine.answerRepCheck("all");
+      if (!s.currentEx || s.currentEx.name !== mv.name || s.remindLeft == null) return;
+      // Pause 10 s in the first round, as soon as the count has begun.
+      if (!pausedOnce && s.phase === "reps" && s.remindLeft === 4 && !s.paused) { pausedOnce = true; pausedAt = ms; leftAtPause = s.remindLeft; engine.togglePause(); return; }
+      if (pausedAt != null && s.paused) {
+        if (s.remindLeft !== leftAtPause) drift = true;
+        if (ms - pausedAt >= 10000) { pausedAt = null; engine.togglePause(); }
+        return;
+      }
+      min = Math.min(min, s.remindLeft);
+      if (s.remindLeft === 0) zero.add(s.phase);
+    } });
+    ok(pausedOnce, "R1: the pause happened inside the count");
+    ok(!drift, "R1: a pause does not run the reminder down");
+    ok(min === 0 && zero.has("reps"), "R1: the reminder reaches zero while the count is still running");
+    const said = spoken.filter(t => /^Time\./.test(t)).length - timeBefore;
+    ok(said >= 1 && said <= 3, "R1: \"Time\" is said once per round (" + said + ")");
+    const rows = store.loadSessions().at(-1).ledger.filter(r => r.name === mv.name);
+    ok(rows.length === 3 && rows.every(r => r.status === "done"), "R1: the reminder never ends the move — every round is done");
+  } finally { mv.remindSecs = keep; }
 }
 
 console.log("✓ session safety passed (" + passed + " assertions)");

@@ -62,7 +62,7 @@ function blankSession() {
     running: false, paused: false, pauseReasons: [], pauseCount: 0,
     abort: false, skipExercise: false, forceDone: false, forceDoneAt: 0,
     byRepsResolver: null, intentResolver: null, microResolver: null,
-    remindLeft: null, remindMax: null,
+    remindLeft: null, remindMax: null, breakTitle: "", breakZone: "",
     // The "Did you get all N?" card — see repCheckPrompt.
     repCheckResolver: null,
     // The "Still tight?" card after a recovery move — see tightPrompt.
@@ -207,6 +207,7 @@ export function assembleRecoveryCircuit(dayKey) {
       dose: r.dose, cue: r.cue || r.why, why: r.why, eachSide: r.eachSide ?? eachSide, rest: 3, area: r.area ?? null };
     // Round 16 Sunday: a timed part done in sets (rope 3 × 4 min, 2 min rest).
     if (Number(r.timedSets) > 1) { m.timedSets = Number(r.timedSets); m.setRest = Number(r.setRest) || SIDE_SWITCH_BUFFER; }
+    if (r.openEnded) m.openEnded = true;
     return m;
   });
   const exercises = menu.concat(src.recoveryHolds || []);
@@ -908,14 +909,22 @@ async function runPrescribedReps(ex) {
   let remindTimer = null;
   sess.remindLeft = null; sess.remindMax = null;
   if (ex.remindSecs > 0) {
-    const t0 = Date.now();
+    // Paused time does not count: the reminder is her working time.
+    let elapsed = 0, last = Date.now();
     sess.remindLeft = ex.remindSecs; sess.remindMax = ex.remindSecs;
-    let said = false;
+    let said = false, cued = false;
     remindTimer = setInterval(() => {
       if (stopped) { clearInterval(remindTimer); return; }
-      const left = Math.max(0, ex.remindSecs - Math.floor((Date.now() - t0) / 1000));
+      const now = Date.now();
+      if (!sess.paused) elapsed += now - last;
+      last = now;
+      const left = Math.max(0, ex.remindSecs - Math.floor(elapsed / 1000));
       if (left !== sess.remindLeft) { sess.remindLeft = left; notify("tick"); }
-      if (left === 0 && !said) { said = true; playCue("rest"); speakIfIdle("Time. Finish the rep, then tap Done."); }
+      // The cue sounds at zero; the words wait for a gap in the count.
+      if (left === 0 && !said) {
+        if (!cued) { cued = true; playCue("rest"); }
+        said = speakIfIdle("Time. Finish the rep, then tap Done.");
+      }
     }, 250);
   }
 
@@ -1672,11 +1681,14 @@ async function runExtraRound(ex) {
     sess.skipExercise = false;
     return r === "abort" ? "abort" : sess.backTo != null ? "back" : r === "skip" ? "skip" : "done";
   }
-  const work = exWork(ex);
+  // A move done in timed holds (the stretch's 3 × 30 s) gets one more HOLD.
+  const sets = Number(ex.timedSets) > 1;
+  const work = sets ? Math.floor(exWork(ex) / ex.timedSets) : exWork(ex);
+  const sides = ex.eachSide && !sets;
   sess.timerSecs = work; sess.timerMax = work;
-  sess.sideName = ex.eachSide ? "left side" : "";
+  sess.sideName = sides ? "left side" : "";
   setPhase("work");
-  await announce(ex.name + " — one more round." + (ex.eachSide ? " Left side first." : "") + " Three, two, one, go.");
+  await announce(ex.name + (sets ? " — one more hold." : " — one more round.") + (sides ? " Left side first." : "") + " Three, two, one, go.");
   if (sess.abort) return "abort";
   if (sess.backTo != null) return "back";
   const run = async (secs) => {
@@ -1684,7 +1696,7 @@ async function runExtraRound(ex) {
     if (r === "skip") sess.skipExercise = false;
     return r;
   };
-  if (ex.eachSide) {
+  if (sides) {
     const half = Math.floor(work / 2);
     sess.sideLabel = `${half}s left side`; sess.sideName = "left side";
     const a = await run(half);
@@ -1896,7 +1908,11 @@ export function lockedLightFromLog(frags) {
    today ended on a pain stop: then the check runs again, as it always has. */
 export function heldLightToday(dayKey) {
   const frags = dayFragmentsFromLog(dayKey);
-  if (frags.some(s => s && (s.safetyStop || s.pain))) return null;
+  /* A pain stop in ANY sitting today — the stretch and care rows included —
+     sends the next training part back through the Body Check. */
+  const iso = todayISODate();
+  const anyToday = loadSessions().filter(s => s && !s.practice && s.dayKey === dayKey && workoutDate([s]) === iso);
+  if (anyToday.some(s => s && (s.safetyStop || s.pain))) return null;
   const prog = loadDayProgress(dayKey);
   return lowerOrNull(prog && prog.lockedLight, lockedLightFromLog(frags));
 }
@@ -2052,7 +2068,20 @@ export function planResume(dayKey, light = "green", opts = {}) {
      the main-round arithmetic below is priced off finished work alone. */
   const logBankable = redoPartials ? logDone : logRows.filter(r => r &&
     (r.status === "done" || (r.status === "partial" && r.block !== "main")));
-  const logRounds = care ? 0 : mainRoundsFromLedger(logRows, null, OUTCOME_VERSION);
+  /* A logged round counts only against what that round ASKED FOR. With no
+     expected size, a round she stopped in after one move read as a finished
+     round (one row, all done), so the resume skipped to the next round and ran
+     the rest of this one under the next round's number — with round variants
+     (round 16) that is the next round's move. Each sitting saves its own
+     per-round ask; the largest one for a round is the round's full size (a
+     resumed sitting declares only the remainder it ran). */
+  const logExpected = {};
+  logFrags.forEach(f => Object.entries((f && f.expectedByRound) || {}).forEach(([rd, n]) => {
+    const v = Number(n);
+    if (Number.isFinite(v) && v > 0) logExpected[rd] = Math.max(logExpected[rd] || 0, v);
+  }));
+  const logRounds = care ? 0 : mainRoundsFromLedger(logRows,
+    Object.keys(logExpected).length ? logExpected : null, OUTCOME_VERSION);
   /* The main rounds she is asking back, grouped by the round they belong to.
      `logRows` is already merged, which is the whole point: once she has redone
      round one it no longer reads short, so the offer stops being made instead
@@ -2687,27 +2716,37 @@ export async function startSession({ dayKey, light = "green", mode = null, sugge
         const n = ex.timedSets;
         const hold = Math.floor(work / n);
         let cut = false;
+        // Sunday rope counts ROUNDS; a stretch counts HOLDS. The rest between
+        // them is a rest, not a side switch: the screen says so (breakTitle).
+        const unit = ex.openEnded ? "Round" : "Hold";
         for (let k = 1; k <= n && !cut; k++) {
-          sess.sideLabel = `Hold ${k} of ${n}`;
+          sess.sideLabel = `${unit} ${k} of ${n}`;
           if (k > 1) {
+            sess.breakTitle = `Rest — ${unit.toLowerCase()} ${k} next`; sess.breakZone = "REST";
             setPhase("sideswitch");
             const since = Date.now();
-            await speakAndWait(`Nice. Rest ${ex.setRest || SIDE_SWITCH_BUFFER} seconds, then hold ${k}.`);
+            await speakAndWait(`Nice. Rest ${ex.setRest || SIDE_SWITCH_BUFFER} seconds, then ${unit.toLowerCase()} ${k}.`);
             if (sess.abort) return finalize(false);
             if (wentBack()) break;
             const rr = await countdown(ex.setRest || SIDE_SWITCH_BUFFER, { since });
             if (rr === "abort") return finalize(false);
-            if (rr === "back" || rr === "skip" || rr === "cut") { cut = true; break; }
+            /* Done in the rest between holds or rounds skips the wait and starts
+               the next one (as in a counted move's set change); only Skip or
+               Back end the move. */
+            sess.breakTitle = ""; sess.breakZone = "";
+            if (rr === "back" || rr === "skip") { cut = true; break; }
             setPhase("work");
-            await announce(`Hold ${k}. Go.`);
+            await announce(`${unit} ${k}. Go.`);
             if (sess.abort) return finalize(false);
             if (wentBack()) break;
           }
           const rh = await countdown(hold);
           if (rh === "abort") return finalize(false);
+          // Done on an open-ended round (500 skips reached) ends that round only.
+          if (rh === "cut" && ex.openEnded) continue;
           if (rh === "back" || rh === "skip" || rh === "cut") cut = true;
         }
-        sess.sideLabel = "";
+        sess.sideLabel = ""; sess.breakTitle = ""; sess.breakZone = "";
         if (wentBack()) { back(); continue; }
       } else if (ex.eachSide) {
         const half = Math.floor(work / 2);
@@ -2777,7 +2816,8 @@ export async function startSession({ dayKey, light = "green", mode = null, sugge
        rounds, never on a zone she marked sore in today's Body Check. The extra
        rounds are care, not owed work: they add no ledger row, so "8 of 8 moves"
        and the day's completion are unchanged. See tightLoop. */
-    if (isCareSession() && !sess.morning && row.status !== "skipped" && !ex.station) {
+    // Not after an open-ended part (Sunday rope): "one more round" of it is not care.
+    if (isCareSession() && !sess.morning && row.status !== "skipped" && !ex.station && !ex.openEnded) {
       const tl = await tightLoop(ex);
       if (tl === "abort" || sess.abort) return finalize(false);
       if (tl === "back" || wentBack()) { back(); continue; }

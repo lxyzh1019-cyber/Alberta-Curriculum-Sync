@@ -1376,8 +1376,8 @@ export function xpForSession(entry) {
   // flat show-up credit and no round XP: reporting soreness honestly must never
   // cost her, or the readiness check becomes something to lie to. It still buys
   // no training day, no streak and no adherence (see js/outcome.js).
-  // Sunday's scheduled spa day is unchanged at 0 above — it was never a
-  // training day she gave up.
+  // Sunday's scheduled spa day is priced above: 90 for a row saved under the
+  // round 16 rule (careXp), 0 for older rows — it was never a training day.
   if (entry.sessionType === "recovery") return XP_SHOWED_UP;
   // The authority decides what is payable, not a bare "was there a done row".
   // A practice / try-it row can carry a full ledger and must still pay nothing.

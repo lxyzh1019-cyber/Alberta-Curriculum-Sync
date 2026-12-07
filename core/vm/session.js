@@ -404,7 +404,7 @@ export function buildSessionVM(state) {
      TIMED SET: "set" already means a prescription set here — SET 1 OF 2 sits
      in the coach strip a few lines down, counting something else entirely. */
   const timerZone = ({ work: "TIMED", rest: "REST", roundRest: "ROUND REST", sectionRest: "BLOCK REST",
-    sideswitch: "SWITCH", getready: "READY", greeting: "READY", breath: "BREATHE" })[phase] || "TIMED";
+    sideswitch: sess.breakZone || "SWITCH", getready: "READY", greeting: "READY", breath: "BREATHE" })[phase] || "TIMED";
   const timerUrgent = sess.urgent && phase !== "roundRest" && phase !== "sectionRest";
   /* THE RING'S SLOTS (R5): warm-up and get ready are "ready", work is "work",
      rest is "rest" — and the rest between rounds and blocks is "work" too
@@ -453,7 +453,7 @@ export function buildSessionVM(state) {
     // A move's own lead-in names what to do ("Get on the bar"); the session's
     // opening lead-in has no move yet.
     phase === "getready" ? (sess.leadIn || "Get ready…") :
-    phase === "sideswitch" ? "Switch sides" :
+    phase === "sideswitch" ? (sess.breakTitle || "Switch sides") :
     phase === "sectionRest" ? "Block Done! 🎉" :
     phase === "roundRest" ? "Round Done! 💪" :
     phase === "rest" ? "Quick Rest" :
@@ -1011,7 +1011,9 @@ export function buildSessionVM(state) {
    pass, a look-around or a failed save. */
 function stepAskView(state, explore, completionState) {
   if (explore || sess.morning || sess.spa || sess.recovery || sess.mode === "recovery") return null;
-  if (!sess.savedEntry || completionState === "save-failed" || completionState === "none") return null;
+  // Not after a pain stop: that finish is about telling a grown-up, not stepping up.
+  if (!sess.savedEntry || completionState === "save-failed" || completionState === "none"
+    || completionState === "safety-stop" || sess.savedEntry.safetyStop) return null;
   const store = loadStationSteps();
   const seen = new Set();
   const picked = new Set((state.stepAsk && state.stepAsk.picked) || []);

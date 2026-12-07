@@ -1260,11 +1260,17 @@ export function dayRecords(opts = {}) {
          are the same number. `careComplete` is the care outcome's own verdict,
          the same one the freeze and the finish screen read. */
       const careRows = careOutcome ? workoutLedger(careFrags) : [];
-      const menu = assembleRecoveryCircuit(dayKey);
-      const menuNames = new Set(menu.flatMap(c => c.exercises.map(e => e.name)));
-      const performed = new Set(careRows.filter(l => l && l.status !== "skipped" && menuNames.has(l.name))
+      /* Counted against what the care sitting ASKED FOR when it was saved
+         (its `expectedWork`, its own ledger's names), not against today's
+         menu: a weekday Recovery's menu now follows her station steps, and an
+         older one ran the Sunday list (round 16 review). Rows saved before
+         `expectedWork` fall back to today's menu, as before. */
+      const savedPlanned = careFrags.reduce((m, f) => Number(f.expectedWork) > 0 ? Math.max(m, Number(f.expectedWork)) : m, 0);
+      const menu = savedPlanned ? null : assembleRecoveryCircuit(dayKey);
+      const menuNames = menu ? new Set(menu.flatMap(c => c.exercises.map(e => e.name))) : null;
+      const performed = new Set(careRows.filter(l => l && l.status !== "skipped" && (!menuNames || menuNames.has(l.name)))
         .map(l => l.name)).size;
-      const careMoves = { performed, planned: countExpectedWork(menu) };
+      const careMoves = { performed: Math.min(performed, savedPlanned || Infinity), planned: savedPlanned || countExpectedWork(menu) };
       records.push({
         dayKey, date, weekday: dayKey, care: true, recovery, fragments: [], careFragments: careFrags,
         rows: careRows, mainRounds: [], mainRoundsDone: 0, roundsPlanned: 0, light: null, lowestLight: null,

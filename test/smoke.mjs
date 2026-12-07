@@ -4801,4 +4801,86 @@ store.setOnlineForTest(true);
     if (/\/side|each side|each leg|each arm/i.test(said)) ok(twoSided(e), e.name + ": its dose says per side, so it runs both sides"); });
 }
 
+
+{
+const PULL_S = { name: "Pull-Ups", dose: "4 + 3, 10 s between (best 7)" };
+const CALF_S = { name: "Slow Single-Leg Calf Raise with a Backpack", dose: "4 each leg · up 3 s, hold 3 s, down" };
+const JUMPS_S = { name: "Streamline Jumps", dose: "20 s, full effort", rounds: ["Streamline Jumps", "Streamline Jumps", "Squat Jumps"] };
+const SHOULDER_S = { name: "Band Shoulder Turn-Out", dose: "12 each arm", rounds: ["Band Shoulder Turn-Out", "Band Shoulder Turn-In", null] };
+const PHYSIO_S = { name: "Band Toe Walk to the Side", dose: "20 steps",
+  rounds: ["Band Toe Walk to the Side", "Hand Wall Walk with Band", "Split-Stance Pallof Press, Drawing an 8"],
+  doses: ["20 steps", "until tired (up to 60 s)", "5 × 10 s each side"] };
+const NORDIC_S = { name: "Nordic Lower", dose: "3 slow lowers" };
+const WEEK = {
+  monday:    { warm: ["skips", "ninety", "balance"], main: [PULL_S, SHOULDER_S, "front", "sideplank", "twist", "hip", PHYSIO_S] },
+  tuesday:   { warm: ["side", "lunge", "landings"],  main: [CALF_S, "front", "sideplank", "twist", "hip", "back"] },
+  wednesday: { warm: ["skips", "ninety", "pogo"],    main: [JUMPS_S, PULL_S, "sideplank", "twist", "hip", "back", PHYSIO_S] },
+  thursday:  { warm: ["side", "lunge", "landings"],  main: [NORDIC_S, SHOULDER_S, "front", "sideplank", "twist", "back", PHYSIO_S] },
+  friday:    { warm: ["skips", "ninety", "balance"], main: [CALF_S, "front", "twist", "hip", "back", PHYSIO_S] },
+  saturday:  { warm: ["side", "lunge", "pogo"],      main: [JUMPS_S, PULL_S, "front", "sideplank", "hip", "back", PHYSIO_S] }
+};
+const PLAN_MINS = { monday: 24, tuesday: 21.5, wednesday: 22, thursday: 23, friday: 23, saturday: 22, sunday: 23 };
+const SUNDAY = ["Calves — foam roller", "Front of thigh — foam roller", "Glutes — foam roller", "Upper back — foam roller",
+  "Touch-up — massage gun (parent)", "Sleeper Stretch", "Half-Kneeling Hip Flexor Stretch", "Calf Stretch",
+  "Standing Quad Stretch", "Easy Streamline Hold", "Easy Single-Leg Balance", "Crocodile Breathing"];
+const SPORT_STRETCH = "Ankle Stretch: Sit on the Feet, Knees Lifted";
+
+/* =====================================================================
+   ROUND 16 WEEK CHECK — every day's stations, doses and round variants
+   match the plan file's tables (plan-r16, "Warm-up", "Main set per day",
+   "Per app", "Sunday recovery"), and the minutes check: the app's own
+   estimate is within 2 min of (plan total − 1.5) — the 10 s change makes a
+   green day about 1.5 min shorter than the plan's number (Rev 3).
+   Read at step 1 (no step set), the step every girl starts on.
+   ===================================================================== */
+{
+  localStorage.clear(); store.migrate();
+  const { exAtRound } = await import("../core/plan.js");
+  const WARM_DOSE = { skips: "10 m there and back", side: "10 m each way", ninety: "6 each way",
+    lunge: "4 each side", balance: "15 s each leg", landings: "5, hold 2 s", pogo: "10" };
+  const CORE_DOSE = { front: "40 s", sideplank: "20 s each side", twist: "20 s each side", hip: "40 s", back: "40 s" };
+  ok(data.WARMUP_ROUNDS === 2 && data.STATION_CHANGE === 10, "warm-up runs 2 rounds; the change is 10 s");
+  Object.entries(WEEK).forEach(([day, spec]) => {
+    const cs = engine.assembleCircuits(day, "green");
+    ok(cs.map(c => c.block).join(",") === "warmup,main", day + ": green runs the warm-up and the main set only");
+    const warm = cs.find(c => c.block === "warmup"), main = cs.find(c => c.block === "main");
+    ok(warm.rounds === 2 && warm.exercises.map(e => e.station).join(",") === spec.warm.join(","),
+       day + ": warm-up is " + spec.warm.join(" · ") + " × 2 rounds (" + warm.exercises.map(e => e.station).join(",") + ")");
+    warm.exercises.forEach(e => ok(e.dose === WARM_DOSE[e.station], day + ": " + e.station + " dose " + e.dose));
+    ok(main.rounds === 3 && main.exercises.length === spec.main.length,
+       day + ": main set is " + spec.main.length + " stations × 3 rounds (" + main.exercises.length + "×" + main.rounds + ")");
+    spec.main.forEach((want, i) => {
+      const ex = main.exercises[i];
+      if (typeof want === "string") {
+        ok(ex && ex.station === want && ex.dose === CORE_DOSE[want] && ex.change === 10,
+           day + ": station " + (i + 1) + " is " + want + ", " + CORE_DOSE[want] + ", 10 s change (" + (ex && ex.station) + ")");
+        return;
+      }
+      ok(ex && ex.name === want.name && ex.dose === want.dose, day + ": station " + (i + 1) + " is " + want.name + " · " + want.dose
+         + " (" + (ex && ex.name) + " · " + (ex && ex.dose) + ")");
+      if (want.rounds) want.rounds.forEach((n, r) => {
+        const v = exAtRound(ex, r + 1);
+        ok((v ? v.name : null) === n, day + ": " + want.name + " round " + (r + 1) + " is " + n + " (" + (v && v.name) + ")");
+        if (v && want.doses && want.doses[r]) ok(v.dose === want.doses[r], day + ": round " + (r + 1) + " dose " + v.dose);
+      });
+    });
+    const est = engine.estimateSessionSecs(cs) / 60;
+    ok(Math.abs(est - (PLAN_MINS[day] - 1.5)) <= 2,
+       day + ": the estimate " + est.toFixed(1) + " min is within 2 of the plan's " + PLAN_MINS[day] + " − 1.5");
+  });
+  const sun = engine.assembleCircuits("sunday", "recovery");
+  ok(sun.length === 1 && sun[0].block === "recovery", "Sunday runs recovery only");
+  ok(sun[0].exercises.map(e => e.name).join(" | ") === SUNDAY.join(" | "),
+     "Sunday runs the plan's recovery list in order: " + sun[0].exercises.map(e => e.name).join(" | "));
+  const sunMin = engine.estimateSessionSecs(sun) / 60;
+  ok(Math.abs(sunMin - PLAN_MINS.sunday) <= 2, "Sunday's estimate " + sunMin.toFixed(1) + " min is within 2 of " + PLAN_MINS.sunday);
+  // The stretch, Mon–Sat, about 13 min.
+  ok(data.MORNING.length === 9 && data.MORNING.map(e => e.name).includes(SPORT_STRETCH),
+     "the morning stretch is the plan's nine moves, with this app's sport stretch (" + SPORT_STRETCH + ")");
+  const mornMin = engine.estimateSessionSecs([{ name: "Stretch", block: "morning", rounds: 1, exercises: data.MORNING }]) / 60;
+  ok(Math.abs(mornMin - 13) <= 2, "the stretch is about 13 min (" + mornMin.toFixed(1) + ")");
+  localStorage.clear(); store.migrate();
+}
+}
+
 console.log(`\n✓ smoke tests passed (${passed} assertions)\n`);
