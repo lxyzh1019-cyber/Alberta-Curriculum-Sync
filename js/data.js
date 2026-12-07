@@ -228,6 +228,8 @@ export const EXERCISE_HOWTO = {
   "Light Streamline Hold": { search: "swimming streamline position dryland hold" },
   "Easy Single-Leg Balance": { search: "single leg balance exercise The Prehab Guys" }
 };
+/* Round 16 (Rev 8): the week's new names keep the how-to of the move they renamed. */
+for (const [was, now] of [["Calves — foam roller", "Foam Roll Calves"], ["Glutes — foam roller", "Foam Roll Glutes"], ["Touch-up — massage gun (parent)", "Massage Gun Touch-Up"]]) EXERCISE_HOWTO[now] = EXERCISE_HOWTO[was];
 
 /* Best available YouTube search query for an exercise: a hand-picked
    query (biased toward a specific, kid-appropriate demo source) when
@@ -341,33 +343,33 @@ export const STEPS = {
   skips: { label: "Skips", tip: "Knee to hip height, foot under the hip",
     watch: "Knee below the hip, or the foot lands in front of the hip", fix: "Slow down to a march, then skip again",
     transfer: "Quick, light legs for the kick",
-    levels: [{ name: "A-March" }, { name: "A-Skip" }, { name: "B-March" }, { name: "B-Skip" }, { name: "Fast A-Skip and B-Skip" }] },
-  side: { label: "Side moves", tip: "Chest forward, hips turn",
+    levels: [{ name: "A-March", cue: "Knee to hip height, foot lands under the hip" }, { name: "A-Skip" }, { name: "B-March" }, { name: "B-Skip" }, { name: "Fast A-Skip and B-Skip" }] },
+  side: { label: "Lateral moves", tip: "Chest forward, hips turn",
     watch: "Chest turns sideways or the feet tangle", fix: "Go one step down and slower",
     transfer: "Hip turn for body rotation",
-    levels: [{ name: "Side Shuffle" }, { name: "Slow Carioca" }, { name: "Fast Carioca" }, { name: "Crossover Skip" }, { name: "Side Bound and Stick" }] },
-  ninety: { label: "90-90 switch", tip: "Tall chest, knees drop together", area: 7,
+    levels: [{ name: "Lateral Shuffle" }, { name: "Slow Carioca" }, { name: "Fast Carioca" }, { name: "Crossover Skip" }, { name: "Lateral Bound and Stick" }] },
+  ninety: { label: "90-90 hip switch", tip: "Tall chest, knees drop together", area: 7,
     watch: "Hands push off the floor or the chest falls back", fix: "Hands down until the chest stays tall",
     transfer: "Hip turn for flip turns and the kick",
-    levels: [{ name: "90/90 Hip Switch, Hands Down" }, { name: "90/90 Hip Switch, No Hands" },
-      { name: "90/90 Hip Switch, Lean Forward" }, { name: "90/90 Switch with Knee Turn-In" },
-      { name: "90/90 Switch to Stand, No Hands" }] },
-  lunge: { label: "Side lunge", tip: "Heel down, knee over the 2nd toe", area: 7,
+    levels: [{ name: "90-90 Hip Switch, Hands on the Floor", cue: "Sit with both knees bent 90°, one leg in front and one to the side; drop both knees to the other side; tall chest" }, { name: "90-90 Hip Switch, No Hands" },
+      { name: "90-90 Hip Switch, Lean Forward" }, { name: "90-90 Hip Switch with Knee Turn-In" },
+      { name: "90-90 Hip Switch to Stand, No Hands" }] },
+  lunge: { label: "Lateral lunge", tip: "Heel down, knee over the 2nd toe", area: 7,
     watch: "Heel lifts or the knee falls in past the toes", fix: "Smaller step; hold the box again",
     transfer: "Strong, safe knees for the breaststroke kick",
-    levels: [{ name: "Side Lunge Holding a Box" }, { name: "Side Lunge" }, { name: "Side Lunge with 2-s Pause" },
+    levels: [{ name: "Lateral Lunge, Hands on a Box in Front", cue: "Box or chair in front for balance; sit back into one side, the other leg straight; heel down, knee over the 2nd toe" }, { name: "Lateral Lunge" }, { name: "Lateral Lunge with 2-s Pause" },
       { name: "Cossack Squat" }, { name: "Cossack Squat with Twist Reach" }] },
-  balance: { label: "One-leg balance", tip: "Arch lifted", area: 10,
+  balance: { label: "Single-leg balance", tip: "Arch lifted", area: 10,
     watch: "The arch drops or the foot rolls in", fix: "Eyes open; go one step down",
     transfer: "Steady feet for the wall push-off",
-    levels: [{ name: "Single-Leg Balance, Eyes Open" }, { name: "Single-Leg Balance, Eyes Closed" },
+    levels: [{ name: "Single-Leg Balance, Eyes Open", cue: "Lift the arch, three points of the foot down" }, { name: "Single-Leg Balance, Eyes Closed" },
       { name: "Single-Leg Balance, Head Turns" }, { name: "Single-Leg Balance on a Cushion" },
       { name: "Single-Leg Balance with Ball Catch" }] },
-  landings: { label: "Landings", tip: "Quiet; hold 2 s", area: 4,
+  landings: { label: "Drop landing", tip: "Quiet; hold 2 s", area: 4,
     watch: "Loud landing or the knees cave in", fix: "Lower box; land softer",
     transfer: "Soft, strong legs for starts and turns",
-    levels: [{ name: "Drop Landing from 20 cm" }, { name: "Drop Landing from 30 cm" }, { name: "Single-Leg Drop Landing" },
-      { name: "Drop Landing and Bounce" }, { name: "Drop Landing with ¼ Turn" }] },
+    levels: [{ name: "Drop Landing from a 20 cm Box", cue: "Step off (do not jump), land on both feet quietly, hold 2 s" }, { name: "Drop Landing from 30 cm" }, { name: "Single-Leg Drop Landing" },
+      { name: "Drop Landing and Rebound" }, { name: "Drop Landing with ¼ Turn" }] },
   pogo: { label: "Pogo hops", tip: "Stiff ankle, quick off the floor", area: 10,
     watch: "Heels touch down or the ankles go soft", fix: "Fewer hops, stiffer ankles",
     transfer: "Springy ankles for the push-off",
@@ -376,31 +378,31 @@ export const STEPS = {
   front: { label: "Front", tip: "Paper under the low back; ball must not drop", area: 6,
     watch: "The low back lifts off the paper or the ball drops", fix: "Go one step down; reach slower",
     transfer: "A flat body line in the water",
-    levels: [{ name: "Dead Bug Ball Squeeze Hold" }, { name: "Dead Bug Single-Arm Reach" },
+    levels: [{ name: "Dead Bug Hold with a Ball Squeeze", cue: "On the back, hips and knees at 90°, arms straight up; push both hands into a ball resting on the knees; paper under the low back; stop when the ball drops" }, { name: "Dead Bug Single-Arm Reach" },
       { name: "Dead Bug Reach with 0.5 L Bottle" }, { name: "Dead Bug, 1 L Bottle Overhead, Legs Take Turns" },
       { name: "Hollow Hold, Ball Between the Feet, Streamline Arms, Small Kicks" }] },
   sideplank: { label: "Side", tip: "Bottle on the top hip must not fall", area: 6,
     watch: "Hips sag or the bottle falls", fix: "Knees down; shorter hold",
     transfer: "Steady body roll in freestyle",
-    levels: [{ name: "Side Plank on the Knees" }, { name: "Side Plank" }, { name: "Side Plank with Band, Top-Leg Lift" },
-      { name: "Side Plank, Top Hand Holds a Bottle Up" }, { name: "Short Copenhagen Plank" }] },
+    levels: [{ name: "Kneeling Side Plank", cue: "On the forearm, elbow under the shoulder, knees bent; lift the hips into a straight line; water bottle on the top hip; stop when it falls" }, { name: "Full Side Plank" }, { name: "Side Plank with Band, Top-Leg Lift" },
+      { name: "Side Plank, Top Hand Holds a Bottle Up" }, { name: "Short-Lever Copenhagen Plank, Top Knee on a Bench" }] },
   twist: { label: "Twist", tip: "Hands stay on the tape line", area: 6,
     watch: "The hands drift off the tape line", fix: "Step closer to the anchor for less pull",
     transfer: "No snaking in freestyle",
-    levels: [{ name: "Half-Kneeling Pallof Press" }, { name: "Standing Pallof Press" }, { name: "Pallof Press, Out then Up" },
-      { name: "Split-Stance Pallof Press" }, { name: "Pallof Press with Streamline Arms" }] },
+    levels: [{ name: "Half-Kneeling Pallof Press", cue: "Band at chest height to the side; the knee nearest the band is down; push the hands straight out from the chest and hold; hands stay on the tape line; then face the other way" }, { name: "Standing Pallof Press" }, { name: "Pallof Press, Out then Up" },
+      { name: "Split-Stance Pallof Press" }, { name: "Single-Leg Pallof Press with Streamline Arms" }] },
   hip: { label: "Hip", tip: "Band above the knees stays tight; then a bottle on the hip", area: 13,
     watch: "The band goes slack (knees fall in) or the hips drop", fix: "Both feet down; shorter hold",
     transfer: "High hips in the water",
-    levels: [{ name: "Glute Bridge Hold" }, { name: "Glute Bridge March" },
+    levels: [{ name: "Glute Bridge Hold", cue: "On the back, feet hip-width; mini band above the knees stays tight; hips up in a straight line" }, { name: "Glute Bridge March" },
       { name: "Single-Leg Glute Bridge", base: { eachSide: true } },
       { name: "Single-Leg Bridge, Feet on a Step", base: { eachSide: true } },
       { name: "Single-Leg Hip Thrust, Shoulders on the Couch, 2-s Hold", base: { eachSide: true } }] },
   back: { label: "Back", tip: "Small ball between the ankles must not drop", area: 11,
     watch: "The ball drops or the neck cranks up", fix: "Arms by the sides; smaller lift",
     transfer: "Streamline with high hips",
-    levels: [{ name: "Prone Hold, Arms by Sides with Bottles" }, { name: "Prone Y Raise" }, { name: "Prone Streamline Hold" },
-      { name: "Prone Streamline Hold with Small Kicks" }, { name: "Streamline Arch with Kicks" }] }
+    levels: [{ name: "Superman Hold, Arms by the Sides", cue: "Bottles in the hands; small ball between the ankles must not drop" }, { name: "Superman Hold, Y Arms" }, { name: "Superman Hold, Streamline Arms" },
+      { name: "Superman Hold, Streamline Arms, Small Kicks" }, { name: "Streamline Arch with Kicks" }] }
 };
 
 /* ---- warm-up (3 moves × 2 rounds; dose the same at every step) ---- */
@@ -428,61 +430,61 @@ const C = {
 const PULL = X({ name: "Pull-Ups", block: "main", driver: "reps", leadInSeconds: 5, setup: true,
   prescription: { sets: 2, reps: 4, setReps: [4, 3] }, setRest: 10, remindSecs: 40, change: STATION_CHANGE,
   dose: "4 + 3, 10 s between (best 7)",
-  cue: "Full hang to chin over the bar; clean reps only.",
+  cue: "Overhand grip from a dead hang; chin over the bar, no swing.",
   parentWatch: "Kicking, swinging or half reps", fix: "Count clean reps only; rest, then set 2",
   transfer: "Pull strength for the catch" });
-const CALF = X({ name: "Slow Single-Leg Calf Raise with a Backpack", block: "main", driver: "reps",
+const CALF = X({ name: "Single-Leg Calf Raise, Slow", block: "main", driver: "reps",
   prescription: { reps: 4, sides: 2, sideWord: "leg", tempo: [3, 3, 1] }, tempoWords: ["Up", "Hold", "Down"],
   remindSecs: 70, change: STATION_CHANGE, dose: "4 each leg · up 3 s, hold 3 s, down", area: 15,
-  cue: "Up 3, hold 3, then down — on one leg.",
+  cue: "On the edge of a step, one hand on the wall, backpack on; heel below the step, up 3 s, hold 3 s at the top, down.",
   parentWatch: "The heel drops fast or the ankle rolls out", fix: "Hand on the wall; lighter backpack",
   transfer: "A strong push-off from the wall" });
-const NORDIC = X({ name: "Nordic Lower", block: "main", driver: "reps",
+const NORDIC = X({ name: "Nordic Hamstring Lower", block: "main", driver: "reps",
   prescription: { reps: 3, tempo: [5, 0, 3] }, tempoWords: ["Lower", "Hold", "Back up"],
   remindSecs: 40, change: STATION_CHANGE, dose: "3 slow lowers", area: 14,
-  cue: "Lower slow in one straight line; catch with your hands.",
+  cue: "Kneel, a parent holds the ankles; lower slowly, catch with the hands.",
   parentWatch: "The hips bend before the lower", fix: "Shorter lower; push back up with the hands",
   transfer: "Strong hamstrings guard the knees" });
 const STREAMLINE_JUMP_O = ({ name: "Streamline Jumps", block: "main", driver: "time", work: 20, change: 0,
   dose: "20 s, full effort", area: 4,
-  cue: "Arms in streamline, jump tall, land quiet.",
+  cue: "Arms locked overhead; stop at the first loud or caving landing.",
   parentWatch: "A loud landing or the knees cave in", fix: "Stop the set at the first loud landing",
   transfer: "Explosive starts and turns" });
 const SQUAT_JUMP_O = ({ name: "Squat Jumps", block: "main", driver: "time", work: 20, change: 0,
   dose: "20 s, full effort", area: 4,
-  cue: "Sit back, jump high, land quiet.",
+  cue: "Squat until the thighs are nearly level, jump straight up, land soft; stop at the first loud or caving landing.",
   parentWatch: "A loud landing or the knees cave in", fix: "Stop the set at the first loud landing",
   transfer: "Leg power for the push-off" });
 const JUMPS = XR(STREAMLINE_JUMP_O, [STREAMLINE_JUMP_O, STREAMLINE_JUMP_O, SQUAT_JUMP_O]);
-const TURN_OUT_O = ({ name: "Band Shoulder Turn-Out", block: "main", driver: "reps", setup: true,
+const TURN_OUT_O = ({ name: "Band Shoulder External Rotation", block: "main", driver: "reps", setup: true,
   prescription: { reps: 12, sides: 2, sideWord: "arm", secondsPerRep: 2 }, change: STATION_CHANGE, dose: "12 each arm", area: 2,
-  cue: "Elbow on your side; turn out slow.",
+  cue: "Band at elbow height, elbow tucked at the side, turn the hand out slowly.",
   parentWatch: "The elbow leaves the side", fix: "Towel roll under the elbow; lighter band",
   transfer: "Healthy shoulders for a long swim week" });
-const TURN_IN_O = ({ name: "Band Shoulder Turn-In", block: "main", driver: "reps", setup: true,
+const TURN_IN_O = ({ name: "Band Shoulder Internal Rotation", block: "main", driver: "reps", setup: true,
   prescription: { reps: 12, sides: 2, sideWord: "arm", secondsPerRep: 2 }, change: STATION_CHANGE, dose: "12 each arm", area: 2,
-  cue: "Elbow on your side; turn in slow.",
+  cue: "Band at elbow height, elbow tucked at the side, turn the hand in slowly.",
   parentWatch: "The elbow leaves the side", fix: "Towel roll under the elbow; lighter band",
   transfer: "Healthy shoulders for a long swim week" });
 // Mon and Thu: turn-out in round 1, turn-in in round 2, none in round 3.
 const SHOULDER = XR(TURN_OUT_O, [TURN_OUT_O, TURN_IN_O, null]);
 
 /* ---- physio station: one full set a round, a different move each round ---- */
-const PHYSIO_R1_O = ({ name: "Band Toe Walk to the Side", block: "main", driver: "reps", setup: true,
-  prescription: { reps: 20, unit: "steps", secondsPerRep: 1.5 }, change: STATION_CHANGE, dose: "20 steps", area: 10,
+const PHYSIO_R1_O = ({ name: "Band Toe Walk Sideways", block: "main", driver: "reps", setup: true,
+  prescription: { reps: 20, unit: "steps", secondsPerRep: 1.5 }, change: STATION_CHANGE, dose: "20 steps (10 each way)", area: 10,
   note: "band above the ankles, hand on a counter",
-  cue: "Band above the ankles; small steps, toes forward.",
+  cue: "Band just above the ankles; toes forward; one hand on the kitchen counter.",
   parentWatch: "The toes turn out or the band goes slack", fix: "Smaller steps; keep the band tight",
   transfer: "Stable ankles and hips for the kick" });
-const PHYSIO_R2_O = ({ name: "Hand Wall Walk with Band", block: "main", driver: "time", work: 60, setup: true,
+const PHYSIO_R2_O = ({ name: "Scapular Wall Walk", block: "main", driver: "time", work: 60, setup: true,
   change: STATION_CHANGE, dose: "until tired (up to 60 s)", area: 2, openEnded: true,
   note: "band on the wrists; tap Done when tired",
-  cue: "Band on the wrists; walk the hands up the wall.",
+  cue: "Face the wall, band around the wrists, hands on the wall at shoulder height; keep pushing out against the band; walk the hands up, down and across.",
   parentWatch: "The shoulders shrug up to the ears", fix: "Shorter walk; lighter band",
   transfer: "Healthy shoulders overhead" });
-const PHYSIO_R3_O = ({ name: "Split-Stance Pallof Press, Drawing an 8", block: "main", driver: "reps", setup: true,
+const PHYSIO_R3_O = ({ name: "Split-Stance Pallof Press, Figure 8", block: "main", driver: "reps", setup: true,
   prescription: { reps: 5, sides: 2, holdSeconds: 10 }, change: STATION_CHANGE, dose: "5 × 10 s each side", area: 6,
-  cue: "Draw an 8 with the hands; hips stay still.",
+  cue: "Band at chest height to the side; split stance; arms straight; tuck the pelvis; draw a big 8 with the hands; shoulders level.",
   parentWatch: "The hips turn with the hands", fix: "Smaller 8; step closer to the anchor",
   transfer: "A steady middle in every stroke" });
 const PHYSIO = XR(PHYSIO_R1_O, [PHYSIO_R1_O, PHYSIO_R2_O, PHYSIO_R3_O]);
@@ -494,18 +496,18 @@ export const TOP7_OF = Object.fromEntries([
 /* ---- the morning stretch (Mon–Sat, about 13 min) ---- */
 const M = (o) => X({ block: "morning", driver: "time", ...o });
 export const MORNING = [
-  M({ name: "Warm Up: March or Jumping Jacks", work: 60, dose: "60 s", parentWatch: "Stopping before 60 s", fix: "Keep moving the full 60 s", transfer: "A warm body stretches further, safely", cue: "Get warm before you stretch." }),
-  M({ name: "Front Split, Left Leg Front", work: 90, timedSets: 3, setRest: 10, dose: "3 × 30 s, 10 s rest", area: 14,
-      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "A long, free kick from the hip", cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
-  M({ name: "Front Split, Right Leg Front", work: 90, timedSets: 3, setRest: 10, dose: "3 × 30 s, 10 s rest", area: 14,
-      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "A long, free kick from the hip", cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
+  M({ name: "Warm Up: March or Jumping Jacks", work: 60, dose: "60 s", parentWatch: "Stopping before 60 s", fix: "Keep moving the full 60 s", transfer: "A warm body stretches further, safely", cue: "Get warm before stretching." }),
+  M({ name: "Front Split, Left Leg Forward", work: 90, timedSets: 3, setRest: 10, dose: "3 × 30 s, 10 s rest", area: 14,
+      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "A long, free kick from the hip", cue: "Yoga blocks under the hips; stay at 6–7 out of 10." }),
+  M({ name: "Front Split, Right Leg Forward", work: 90, timedSets: 3, setRest: 10, dose: "3 × 30 s, 10 s rest", area: 14,
+      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "A long, free kick from the hip", cue: "Yoga blocks under the hips; stay at 6–7 out of 10." }),
   M({ name: "Middle Split", work: 90, timedSets: 3, setRest: 10, dose: "3 × 30 s, 10 s rest", area: 7,
-      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "Open hips for the breaststroke kick", cue: "Blocks under the hips; stay at a 6–7 out of 10." }),
-  M({ name: "Frog Stretch", work: 70, dose: "70 s", area: 7, parentWatch: "Knees off the tape line, or pain past 7", fix: "Knees back on the line; ease to 6–7", transfer: "Open hips for the breaststroke kick", cue: "Knees on the tape line." }),
-  M({ name: "Ankle Stretch: Sit on the Feet, Knees Lifted", work: 70, dose: "70 s", area: 10, parentWatch: "Pain in the ankle past 7, or knees lifted fast", fix: "Lift the knees less, slower", transfer: "Pointed feet for a stronger kick", cue: "Sit on the feet; lift the knees slowly." }),
-  M({ name: "Kneeling Lat Stretch on a Bench", work: 60, dose: "60 s", area: 11, parentWatch: "Arms out of one line, or low back sags", fix: "Bottle back in line; chest down less", transfer: "A long reach in streamline", cue: "Bottle in the hands, arms in one line." }),
-  M({ name: "Doorway Chest Stretch", work: 60, eachSide: true, dose: "30 s each side", area: 5, parentWatch: "Elbow off the tape mark, or a pinch", fix: "Elbow on the mark; step through less", transfer: "An open chest for the arm recovery", cue: "Elbow on the tape mark." }),
-  M({ name: "Upper-Back Extension over a Foam Roller", work: 60, dose: "60 s", area: 11, parentWatch: "The hips lift", fix: "Hips down; smaller bend", transfer: "A flat upper back in streamline", cue: "Hips stay down." })
+      parentWatch: "Pain past 7 of 10, or bouncing", fix: "Add a block; ease back to 6–7", transfer: "Open hips for the breaststroke kick", cue: "Legs straight out to the sides, toes up, hips square; yoga blocks under the hips; stay at 6–7 out of 10." }),
+  M({ name: "Frog Stretch", work: 70, dose: "70 s", area: 7, parentWatch: "Knees off the tape line, or pain past 7", fix: "Knees back on the line; ease to 6–7", transfer: "Open hips for the breaststroke kick", cue: "Face down, knees wide, shins parallel, ankles in line with the knees; knees on the tape line; rock the hips back." }),
+  M({ name: "Kneeling Ankle Stretch", work: 70, dose: "70 s", area: 10, parentWatch: "Pain in the ankle past 7, or knees lifted fast", fix: "Lift the knees less, slower", transfer: "Pointed feet for a stronger kick", cue: "Sit on the feet, lift the knees (pointed toes for the kick)." }),
+  M({ name: "Kneeling Lat Stretch", work: 60, dose: "60 s", area: 11, parentWatch: "Arms out of one line, or low back sags", fix: "Bottle back in line; chest down less", transfer: "A long reach in streamline", cue: "Hands on a bench holding a bottle; chest sinks down." }),
+  M({ name: "Doorway Chest Stretch", work: 60, eachSide: true, dose: "30 s each side", area: 5, parentWatch: "Elbow off the tape mark, or a pinch", fix: "Elbow on the mark; step through less", transfer: "An open chest for the arm recovery", cue: "Forearm on the door frame, elbow at shoulder height on the tape mark; step through gently." }),
+  M({ name: "Foam-Roller Thoracic Extension", work: 60, dose: "60 s", area: 11, parentWatch: "The hips lift", fix: "Hips down; smaller bend", transfer: "A flat upper back in streamline", cue: "Roller across the upper back just below the shoulder blades, hands behind the head; lean back over it; hips stay down." })
 ];
 export const MORNING_RULES = [
   "No pressing by a parent.",
@@ -531,8 +533,8 @@ export const DAYS = {
     theme: "Calf Raise + Core", tag: "CALF + CORE",
     mantra: "I am SHARP. I am STRONG. I can SWIM THIS.", poolLoad: "double",
     timeLo: 21.5, timeHi: 21.5,
-    equipment: ["Backpack", "Resistance band", "Small ball", "Water bottles", "Mat"],
-    prSentinel: "Slow Single-Leg Calf Raise — clean reps each leg",
+    equipment: ["Backpack", "Step", "Resistance band", "Small ball", "Water bottles", "Mat"],
+    prSentinel: "Single-Leg Calf Raise, Slow — clean reps each leg",
     blocks: { warmup: [W.side, W.lunge, W.landings],
       main: [CALF, C.front, C.side, C.twist, C.hip, C.back] }
   }),
@@ -552,7 +554,7 @@ export const DAYS = {
     mantra: "I am SHARP. I am FAST. I can SWIM THIS.", poolLoad: "pm",
     timeLo: 23, timeHi: 23,
     equipment: ["Resistance band", "Small ball", "Water bottles", "Mat"],
-    prSentinel: "Nordic Lower — slow, clean lowers",
+    prSentinel: "Nordic Hamstring Lower — slow, clean lowers",
     blocks: { warmup: [W.side, W.lunge, W.landings],
       main: [NORDIC, SHOULDER, C.front, C.side, C.twist, C.back, PHYSIO] }
   }),
@@ -561,8 +563,8 @@ export const DAYS = {
     theme: "Calf Raise + Core", tag: "CALF + CORE",
     mantra: "Sweat in training, no tears in competition.", poolLoad: "am",
     timeLo: 23, timeHi: 23,
-    equipment: ["Backpack", "Resistance band", "Small ball", "Water bottles", "Mat"],
-    prSentinel: "Slow Single-Leg Calf Raise — clean reps each leg",
+    equipment: ["Backpack", "Step", "Resistance band", "Small ball", "Water bottles", "Mat"],
+    prSentinel: "Single-Leg Calf Raise, Slow — clean reps each leg",
     blocks: { warmup: [W.skips, W.ninety, W.balance],
       main: [CALF, C.front, C.twist, C.hip, C.back, PHYSIO] }
   }),
@@ -585,20 +587,20 @@ export const DAYS = {
     equipment: ["Foam roller", "Massage gun (parent-operated)", "Mat"],
     safety: "Roller slow (2–3 cm/sec), pause on tender spots. NEVER roll the low back or neck. Massage gun is PARENT-OPERATED only, lowest speed, big muscles only.",
     recovery: [
-      { name: "Calves — foam roller", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Fresh calves for kick and push-offs", area: 15, dose: "60s/side", cue: "Roll ankle to knee, slow. Stop on tight spots, breathe.", why: "Kick and calf-raise volume lands here." },
-      { name: "Front of thigh — foam roller", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Fresh legs for push-offs", area: 8, dose: "60s/side", cue: "Roll hip to knee, slow. Stop on tight spots, breathe.", why: "Jump days." },
-      { name: "Glutes — foam roller", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Loose hips for the kick", area: 13, dose: "45s/side", cue: "Sit on it, ankle on knee, lean that way, roll slowly.", why: "Bridges and landings." },
-      { name: "Upper back — foam roller", parentWatch: "Rolling onto the low back or neck", redFlag: "Stay between the shoulder blades", transfer: "A flat upper back in streamline", area: 11, dose: "60s", cue: "Arms crossed, roll slowly. Never on the low back.", why: "Pull work." },
-      { name: "Touch-up — massage gun (parent)", parentWatch: "Gun on the spine or neck, or it hurts", redFlag: "Lowest speed; on the muscle only", transfer: "An easier start to the new week", work: 120, dose: "2 min", cue: "Lowest speed, comfort not pain. No spine or neck.", why: "Parent only." }
+      { name: "Foam Roll Calves", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Fresh calves for kick and push-offs", area: 15, dose: "60s/side", cue: "Slow, pause on tight spots.", why: "Kick and calf-raise volume lands here." },
+      { name: "Foam Roll Quads (or Massage Gun)", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Fresh legs for push-offs", area: 8, dose: "60s/side", cue: "Hip to knee, slow.", why: "Jump days." },
+      { name: "Foam Roll Glutes", parentWatch: "Rolling fast, or holding the breath on a sore spot", redFlag: "Slow down; stop on the spot and breathe", transfer: "Loose hips for the kick", area: 13, dose: "45s/side", cue: "Sit on it, ankle on the knee, lean to that side.", why: "Bridges and landings." },
+      { name: "Foam Roll Upper Back, Arms Overhead", parentWatch: "Rolling onto the low back or neck", redFlag: "Stay between the shoulder blades", transfer: "A flat upper back in streamline", area: 11, dose: "60s", cue: "Never the low back or neck.", why: "Pull work." },
+      { name: "Massage Gun Touch-Up", parentWatch: "Gun on the spine or neck, or it hurts", redFlag: "Lowest speed; on the muscle only", transfer: "An easier start to the new week", work: 120, dose: "2 min", cue: "A parent holds it, lowest speed, big muscles only.", why: "Parent only." }
     ],
     recoveryHolds: [
-      X({ name: "Sleeper Stretch", area: 2, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Pressing hard, or pain in the front of the shoulder", fix: "Press lighter; stop at 6–7", transfer: "Healthy shoulders for a long swim week", cue: "Lie on the side; press the forearm down gently." }),
-      X({ name: "Half-Kneeling Hip Flexor Stretch", area: 7, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Low back arches or the chest leans", fix: "Squeeze the back glute; hips forward less", transfer: "A flat body line in the water", cue: "Squeeze the back glute; hips forward, chest tall." }),
-      X({ name: "Calf Stretch", area: 15, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Back heel lifts or the knee bends", fix: "Shorter step; heel down", transfer: "Free ankles for the kick", cue: "Back heel down, back knee straight." }),
-      X({ name: "Standing Quad Stretch", area: 8, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Knee swings forward or out, or the back arches", fix: "Knees together; hold the wall", transfer: "A loose front of thigh for the kick", cue: "Knees together; hold a wall." }),
-      X({ name: "Easy Streamline Hold", area: 2, block: "recovery", driver: "reps", prescription: { reps: 2, holdSeconds: 20 }, dose: "2 × 20 s", parentWatch: "Shoulders shrug or the back arches", fix: "Arms lower; relax the shoulders", transfer: "Streamline with high hips", cue: "Easy, long, relaxed." }),
-      X({ name: "Easy Single-Leg Balance", area: 10, block: "recovery", driver: "time", work: 40, eachSide: true, dose: "20 s each leg", parentWatch: "The arch drops or the foot rolls in", fix: "Hand on a wall; shorter hold", transfer: "Steady feet for the wall push-off", cue: "Gentle, quiet foot." }),
-      X({ name: "Crocodile Breathing", area: 12, block: "recovery", driver: "time", work: 120, dose: "2 min", parentWatch: "Chest or shoulders rise instead of the back", fix: "Hands under the forehead; slower breaths", transfer: "Calm breathing for long sets", cue: "On your belly: breathe in so your back rises, out slow." })
+      X({ name: "Standing Sleeper Stretch", area: 2, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20, sideWord: "arm" }, dose: "3 × 20 s each arm", parentWatch: "Pushing hard, or pain in the front of the shoulder", fix: "Push lighter; stop at 6–7", transfer: "Healthy shoulders for a long swim week", cue: "Side to the wall, upper arm on the wall at shoulder height, elbow bent 90°; the other hand gently pushes the forearm down." }),
+      X({ name: "Half-Kneeling Hip Flexor Stretch", area: 7, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20 }, dose: "3 × 20 s each side", parentWatch: "Low back arches or the chest leans", fix: "Squeeze the back glute; hips forward less", transfer: "A flat body line in the water", cue: "Tuck the bottom in; push the hips forward; low back does not arch." }),
+      X({ name: "Standing Calf Stretch, Hands on the Wall", area: 15, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20, sideWord: "leg" }, dose: "3 × 20 s each leg", parentWatch: "Back heel lifts or the knee bends", fix: "Shorter step; heel down", transfer: "Free ankles for the kick", cue: "Back heel down, back knee straight." }),
+      X({ name: "Standing Quad Stretch", area: 8, block: "recovery", driver: "reps", prescription: { reps: 3, sides: 2, holdSeconds: 20, sideWord: "leg" }, dose: "3 × 20 s each leg", parentWatch: "Knee swings forward or out, or the back arches", fix: "Knees together; hold the wall", transfer: "A loose front of thigh for the kick", cue: "Knees together, stand tall." }),
+      X({ name: "Easy Streamline Hold", area: 2, block: "recovery", driver: "reps", prescription: { reps: 2, holdSeconds: 20 }, dose: "2 × 20 s", parentWatch: "Shoulders shrug or the back arches", fix: "Arms lower; relax the shoulders", transfer: "Streamline with high hips", cue: "Long and relaxed." }),
+      X({ name: "Easy Single-Leg Balance", area: 10, block: "recovery", driver: "time", work: 40, eachSide: true, dose: "20 s each leg", parentWatch: "The arch drops or the foot rolls in", fix: "Hand on a wall; shorter hold", transfer: "Steady feet for the wall push-off", cue: "Quiet foot." }),
+      X({ name: "Crocodile Breathing", area: 12, block: "recovery", driver: "time", work: 120, dose: "2 min", parentWatch: "Chest or shoulders rise instead of the back", fix: "Hands under the forehead; slower breaths", transfer: "Calm breathing for long sets", cue: "On the tummy; breathe in so the back rises, out slowly." })
     ],
     blocks: { warmup: [], main: [] },
     prepMenu: []
@@ -791,6 +793,30 @@ export const PRIZE_POOL = [
    as they are for the grown-up's Form Check tab — this is the kid-facing pair.
    ------------------------------------------------------------ */
 export const KID_COACHING = {
+  /* Round 16 (Rev 8): the short card form of a long tip from the plan file;
+     the session screen shows the full tip. */
+  "90-90 Hip Switch, Hands on the Floor": { cue: "Drop both knees to the other side; tall chest." },
+  "Dead Bug Hold with a Ball Squeeze": { cue: "Push both hands into the ball; stop when it drops." },
+  "Kneeling Side Plank": { cue: "Hips in a straight line; bottle on the top hip." },
+  "Half-Kneeling Pallof Press": { cue: "Push the hands out and hold; hands on the tape line." },
+  "Glute Bridge Hold": { cue: "Mini band stays tight; hips up in a straight line." },
+  "Band Toe Walk Sideways": { cue: "Band just above the ankles; toes forward." },
+  "Lateral Lunge, Hands on a Box in Front": { cue: "Sit back into one side; knee over the 2nd toe." },
+  "Single-Leg Calf Raise, Slow": { cue: "Heel below the step; up 3 s, hold 3 s, down." },
+  "Superman Hold, Arms by the Sides": { cue: "Bottles in the hands; the ball must not drop." },
+  "Nordic Hamstring Lower": { cue: "A parent holds the ankles; lower slowly." },
+  "Middle Split": { cue: "Legs straight out to the sides; stay at 6–7 out of 10." },
+  "Frog Stretch": { cue: "Knees on the tape line; rock the hips back." },
+  "Doorway Chest Stretch": { cue: "Elbow on the tape mark; step through gently." },
+  "Foam-Roller Thoracic Extension": { cue: "Lean back over the roller; hips stay down." },
+  "Band Shoulder External Rotation": { cue: "Elbow tucked at the side; turn the hand out slowly." },
+  "Band Shoulder Internal Rotation": { cue: "Elbow tucked at the side; turn the hand in slowly." },
+  "Scapular Wall Walk": { cue: "Push out against the band; walk up, down, across." },
+  "Split-Stance Pallof Press, Figure 8": { cue: "Draw a big 8 with the hands; shoulders level." },
+  "Streamline Jumps": { cue: "Arms locked overhead; stop at a loud landing." },
+  "Squat Jumps": { cue: "Jump straight up, land soft." },
+  "Standing Sleeper Stretch": { cue: "Side to the wall; push the forearm down gently." },
+  "Half-Kneeling Hip Flexor Stretch": { cue: "Tuck the bottom in; push the hips forward." },
   "Hollow Tuck Flutter": { watch: "Your ribs popping up off the floor while your legs are going",
                            fix: "Breathe out loud and press your low back flat before the legs move" },
   "Clean Pull-Ups":      { watch: "Your legs swinging to help your arms get you up",
@@ -1138,7 +1164,7 @@ export const POSES = {
    already learned gets charged for twice.
    ------------------------------------------------------------ */
 export const SESSION_QUIZ = [
-  { id: "superman", tier: 1, q: "Prone Streamline Hold — small ball between the ankles. Why do we practise it on land?", why: "A long, still streamline on land is the one you push off every wall with.", opts: [
+  { id: "superman", tier: 1, q: "Superman Hold, streamline arms — small ball between the ankles. Why do we practise it on land?", why: "A long, still streamline on land is the one you push off every wall with.", opts: [
     { t: "To build a long streamline with high hips", ok: true },
     { t: "To make the catch at the front of the stroke stronger", ok: false },
     { t: "To keep the hips level while one leg is working", ok: false } ] },
@@ -1173,7 +1199,7 @@ export const SESSION_QUIZ = [
     { t: "To breathe out slowly while your legs are working", ok: false },
     { t: "To make your stomach muscles bigger", ok: false } ] },
 
-  { id: "turnout", tier: 1, q: "Band Shoulder Turn-Out — elbow stays on your side. Why do swimmers do it?", why: "Your arms turn over thousands of times a week. Turning out slow, elbow on your side, keeps the shoulder healthy for all of them.", opts: [
+  { id: "turnout", tier: 1, q: "Band Shoulder External Rotation — elbow tucked at your side. Why do swimmers do it?", why: "Your arms turn over thousands of times a week. Turning out slow, elbow on your side, keeps the shoulder healthy for all of them.", opts: [
     { t: "Healthy shoulders for a long swim week", ok: true },
     { t: "Bigger arms so each pull is stronger", ok: false },
     { t: "Looser shoulders so you reach further", ok: false } ] },
@@ -1193,15 +1219,15 @@ export const SESSION_QUIZ = [
     { t: "Quiet means you're landing flat, so your legs get a rest", ok: false },
     { t: "Quiet means you're going slowly enough to stay in control", ok: false } ] },
 
-  { id: "nordic", tier: 1, q: "Nordic Lower — lower slowly in one straight line. What is that protecting?", why: "Strong hamstrings guard the knees. The slow lower is where they get strong.", opts: [
+  { id: "nordic", tier: 1, q: "Nordic Hamstring Lower — lower slowly in one straight line. What is that protecting?", why: "Strong hamstrings guard the knees. The slow lower is where they get strong.", opts: [
     { t: "Your knees — strong hamstrings guard them", ok: true },
     { t: "Your ankles, by keeping them stiff", ok: false },
     { t: "Your shoulders, by keeping them pulled down", ok: false } ] },
 
   { id: "fixstreamline", tier: 2, after: "superman", q: "Your streamline keeps coming apart off the wall. Which land move goes after that?", why: "Fix the shape where you can hold it still, then take it to the wall.", opts: [
-    { t: "Prone Streamline Hold — the very same long shape", ok: true },
+    { t: "Superman Hold, streamline arms — the very same long shape", ok: true },
     { t: "Squat Jumps — you need a harder push off the wall", ok: false },
-    { t: "Band Shoulder Turn-Out — your shoulders need work", ok: false } ] },
+    { t: "Band Shoulder External Rotation — your shoulders need work", ok: false } ] },
 
   { id: "busykick", tier: 2, after: "toes", q: "Your kick feels busy but you aren't going anywhere. What's the most likely reason?", why: "A kick from the knee with a loose ankle is a lot of splashing and no push. It starts at the hip and finishes through a long, pointed foot.", opts: [
     { t: "It's coming from the knee, with the ankle flopping", ok: true },

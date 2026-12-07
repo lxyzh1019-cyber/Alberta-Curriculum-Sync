@@ -491,6 +491,11 @@ Plan file "plan-v1-home-plan-r16" approved (D17 A, D18 A, D19 A); build plan Rev
 | RV-12 | Your call 4 (Rev 7, 4A): standing rules named removed gates, blocks and moves (skate 6 of 7, swim 2 of 4) | true lines kept; stale lines replaced with the plan file's rules (jump sets, clean pull-ups, stretch, Sunday) | `core/test/invariants.mjs` standing-rules check |
 | RV-13 | Your note on item 5 (Rev 7, skate): the Sunday hold is Hip CARs, not hip circles | renamed; cue "Gentle, controlled rotations."; watch / fix for a controlled rotation; dose 3 each way each leg kept | skate `test/smoke.mjs` Sunday list + Hip CARs check |
 | RV-14 | Found while testing Rev 7: `design.mjs` Today section failed on a real Monday (also on origin/main) — sessions run earlier in the file marked Monday "Completed" | the Today section sets those session records aside and puts them back after | `core/test/design.mjs` green on Monday 2026-12-07 |
+| RV-15 | Your updated plan file (2026-12-07) renames about 50 week moves and 5 station labels ("Hip circles" → Hip CARs was the same kind of issue); approved as Rev 8 option A | every week name, label, step-1 tip and move tip from the file; "press" → "push" in tips; short quiz cards (≤ 60) for long tips; quiz and rank lines reworded, ids kept; renamed Sunday moves keep their how-to | swim / skate `test/smoke.mjs` Rev 8 block (names, tips, doses, labels); `core/test/invariants.mjs` retired names: fails on Rev 7 (swim 4, skate 8 quiz or rank lines), passes now |
+| RV-16 | Needs-a-look rows 1–7: towel toe curl (skate), standing sleeper stretch (swim), calf raise on a step, Pallof step 5 single leg (both), wall walk up, down and across (swim), half turn on two feet (skate) | the file's move and tip; toe curl has its own watch-for, fix and transfer; sleeper 3 × 20 s each arm, watch / fix say "push"; Tue / Fri gear lists "Step" | smoke Rev 8 block, needs-a-look checks |
+| RV-17 | Your answer 2: band toe walk "on the toes" is toes forward, not tiptoe | tip "Band just above the ankles; toes forward; one hand on the kitchen counter.", dose "20 steps (10 each way)" | smoke: tip has "toes forward", not "on the toes" |
+| RV-18 | Step 1 now has its own tip, so `steps.mjs` "tip as its cue" failed (it pinned the station tip on step 1) | test reads step 1's own tip, else the station tip; new check: step 3 shows the station tip | `core/test/steps.mjs` 72 checks |
+| RV-19 | Your answer 3: the Saturday split check (cm) | not built in PR 1; moves to PR 2 (weekly report) | — |
 | Q10 | No feature map / check | FEATURES.md "Feature map" + `feature_check.py` step in `.github/workflows/test.yml` | CI on the PR |
 | Tests | Tests pinned the old plan (skill block on every light, lead-in list, Sunday 10–14 min and 0 XP, session lengths, week side check, skate gate weeks) | Rewritten to the round 16 plan; cut-short and rep-check tests pinned to a weekday | `npm test` green, both apps |
 | Docs | FEATURES.md lines on bar moves, library count, care-day XP, Sunday plan, session lengths (swim), valgus gate (skate) | Marked superseded, new "Home plan round 16" section | — |
@@ -505,6 +510,7 @@ Regression table (FEATURES.md before → after this round):
 | Independence Ladder rows | intentionally changed (Rev 7, 1A) | 7 stations, not old moves; L1–L5 and PIN kept; old marks stay saved |
 | Standing rules card | intentionally changed (Rev 7, 4A) | rules of this week only |
 | Today block minutes | intentionally changed (Rev 7, 3A) | same estimate as the parts |
+| Week move names, station labels, tips | intentionally changed (Rev 8) | the updated plan file's names and tips; doses, timings, XP, ladder and steps unchanged; Tue / Fri gear + Step |
 | Session screen controls, ring, left panel, Back a move | kept | panel and Back follow the round's move |
 | Bar lead-in | kept | the one lead-in move is Pull-Ups |
 | Today screen | kept | + Stretch · Warm-up · Main set, All together |
