@@ -550,3 +550,38 @@ Regression table (FEATURES.md before → after this PR):
 | Grown-up gate deny-by-default | kept | 3 new gated actions (saveParentEmail, emailReport, saveSplitCheck), 1 new ungated (sendWeeklyReport) |
 | Backup | kept | + split key, parent email, step log |
 | core/ identical, sw.js bump | kept | v39 / v35 |
+
+## Round 2026-12-07 — Home plan round 16 (PR 3: video and force-line check)
+Plan file PR 3 (V1–V3, D14 A) plus V1b (a clip from Photos, for example the whole program) from your kickoff; the force-line prototype is the minimum for screen behaviour (its model loading not copied). Plan v1 approved 2026-12-07 with no notes: Q1–Q7 ★ (6 clips per move, 2 GB, 500 MB per clip; the app never deletes by itself; Look only / Save; Form check top card; frame and points saved; full model; MediaPipe test photo, browser test also in CI). Branch `claude/r16-video` in both repos from main (swim 06a66b8, skate 87ea387); `core/` identical (diff -rq empty). sw.js swim v39 → v40, skate v35 → v36. Tests written first: forceline, actions, interaction, design and shell failed on main (10 runs per repo), and the browser fixture could not start; all pass now.
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| V1 V1b | No way to film a move or open a clip from Photos | Form check card: pick her move (this week's force-line moves + Other clip), "🎥 Record or choose clip" (one file input: Take Video / Photo Library); Save keeps it on the iPad (IndexedDB, move, step, date) — not in the backup or the cloud; Share → share sheet (Save Video), download link where files cannot be shared | `core/test/actions.mjs` (7 gated actions, sweep leaves every stored key unchanged, file input → openClip); `core/test/interaction.mjs` 52; walk; your iPad check |
+| Q1 Q2 Q3 | Clips could fill the iPad | 6 per move, 2 GB in total, 500 MB per clip (bigger: look only); free space must be clip + 100 MB; if not, nothing is written, the panel says why and lists clips to delete, the clip stays open; the app never deletes by itself; persistent-storage note | `core/test/forceline.mjs` canSave block; walk (short-of-space message) |
+| V2 | No force-line view | Pose Landmarker (tasks-vision 1.3.0, full model) in a module worker on the paused frame; hip → knee → ankle, dashed hip → ankle, "Her L 6° in"; points drag; Place by hand; under 3° = straight | `core/test/forceline.mjs` 55; `core/test/browser/pose-fixture.mjs` (left 4° in vs ref 4°, right 74° out vs ref 73°); walk (drag 75° → 51° out) |
+| V2 offline | 25 MB model would download after every release | own cache `<prefix>pose-1.3.0`, kept by activation; vendor files not precached; video.js and pose-worker.js in the shell | `core/test/shell.mjs` swim 284 / skate 204 |
+| Q5 | Points were lost on close (prototype) | frame time and points saved with the clip; reopening shows the line | walk (reopen at 1.50 s with points) |
+| V3 | No compare | two panels with their own slider and force line; table Knee · A · B · Change and a verdict; heads "A · name" / "B · name" | `core/test/forceline.mjs` compare block; walk |
+| Rule | The reading must not drive training | shown only: no lock, no step change, no XP; skate valgus gate stays off | `core/test/actions.mjs` sweep (progress, steps, XP, backup unchanged) |
+
+Regression table (FEATURES.md before → after this PR):
+
+| Feature | round 16 PR 2 → PR 3 | Note |
+|---|---|---|
+| Sessions, steps and asks | kept | nothing in a session reads the force line |
+| Weekly report and split check | kept | report has no clip data |
+| Grown-up Form check | kept | + Force-line check card on top; tabs stay 6 |
+| Grown-up gate deny-by-default | kept | 7 new gated actions, none ungated |
+| Backup and cloud | kept | clips are not in either |
+| Offline shell | kept | + pose cache, kept across releases |
+| core/ identical, sw.js bump | kept | v40 / v36 |
+
+Deviation audit (your question "anything deviated from plan?", F1–F4 ★ approved 2026-12-07): 15 differences from Plan v1 listed; four brought back to the plan. Tests first: F1 and F4 failed on the PR head (2bea198); F2 and F3 test behaviour the head already had, so they passed there; the audit said every picked test would fail first, which was not possible for these two.
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| F1 | "Other clip" chip lacked the plan's words | Chip reads "Other clip (program, anything else)" | `core/test/forceline.mjs` 56, `core/test/interaction.mjs`; walk |
+| F2 | Fixture checked in / out only on the clearly bent knee | in / out checked on both knees, as planned | `core/test/browser/pose-fixture.mjs` 6 (left 4° in = reference) |
+| F3 | The file-input test was not in interaction.mjs as planned | Added there, through main.js's real change handler (actions.mjs test kept) | `core/test/interaction.mjs` 60 |
+| F4 | Saved rows had no Share (plan: Share on each row) | Row "Share" opens the clip in panel A with "Tap Share to put this clip in Photos (Save Video)."; the panel's Share opens the sheet (the iPad shares only straight from a tap) | `core/test/interaction.mjs`, `core/test/design.mjs` (4 row buttons, 48px); walk 41 of 41 at 834×1194 and 1194×834, both apps |
+| — | First wording "Tap Share below …" was wrong: Share sits above the note | "Tap Share to put this clip in Photos (Save Video)." | walk screenshot, then rerun |
