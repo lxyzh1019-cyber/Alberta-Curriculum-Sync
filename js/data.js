@@ -405,6 +405,19 @@ export const STEPS = {
       { name: "Superman Hold, Streamline Arms, Small Kicks" }, { name: "Streamline Arch with Kicks" }] }
 };
 
+/* ROUND 16 PR 3 — the force-line check (Grown-up Zone › Form check).
+   The moves the owner's prototype films for Jess, as this week's plan names
+   them, in the prototype's order, each with its "Freeze on" tip. A station
+   move is shown at her current step. core/video.js adds "Other clip". */
+export const FORCE_MOVES = [
+  { key: "landings", label: "Drop landing", station: "landings", freeze: "the deepest point of the landing" },
+  { key: "squatjump", label: "Squat Jumps", move: "Squat Jumps", freeze: "the deepest point after landing" },
+  { key: "streamlinejump", label: "Streamline Jumps", move: "Streamline Jumps", freeze: "the deepest point after landing" },
+  { key: "lunge", label: "Lateral lunge", station: "lunge", freeze: "the deepest point of the lunge" },
+  { key: "balance", label: "Single-leg balance", station: "balance", freeze: "a steady frame; read the standing leg" },
+  { key: "pogo", label: "Pogo hops", station: "pogo", freeze: "a ground contact" }
+];
+
 /* ---- warm-up (3 moves × 2 rounds; dose the same at every step) ---- */
 const W = {
   skips:    ST("skips",    { block: "warmup", driver: "time", work: 30, dose: "10 m there and back" }),
