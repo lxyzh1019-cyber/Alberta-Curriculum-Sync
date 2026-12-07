@@ -575,3 +575,13 @@ Regression table (FEATURES.md before → after this PR):
 | Backup and cloud | kept | clips are not in either |
 | Offline shell | kept | + pose cache, kept across releases |
 | core/ identical, sw.js bump | kept | v40 / v36 |
+
+Deviation audit (your question "anything deviated from plan?", F1–F4 ★ approved 2026-12-07): 15 differences from Plan v1 listed; four brought back to the plan. Tests first: F1 and F4 failed on the PR head (2bea198); F2 and F3 test behaviour the head already had, so they passed there; the audit said every picked test would fail first, which was not possible for these two.
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| F1 | "Other clip" chip lacked the plan's words | Chip reads "Other clip (program, anything else)" | `core/test/forceline.mjs` 56, `core/test/interaction.mjs`; walk |
+| F2 | Fixture checked in / out only on the clearly bent knee | in / out checked on both knees, as planned | `core/test/browser/pose-fixture.mjs` 6 (left 4° in = reference) |
+| F3 | The file-input test was not in interaction.mjs as planned | Added there, through main.js's real change handler (actions.mjs test kept) | `core/test/interaction.mjs` 60 |
+| F4 | Saved rows had no Share (plan: Share on each row) | Row "Share" opens the clip in panel A with "Tap Share to put this clip in Photos (Save Video)."; the panel's Share opens the sheet (the iPad shares only straight from a tap) | `core/test/interaction.mjs`, `core/test/design.mjs` (4 row buttons, 48px); walk 41 of 41 at 834×1194 and 1194×834, both apps |
+| — | First wording "Tap Share below …" was wrong: Share sits above the note | "Tap Share to put this clip in Photos (Save Video)." | walk screenshot, then rerun |
