@@ -656,8 +656,14 @@ ok(engine.sess.running === true && engine.sess.explore === true, "explore starts
 ok(["work", "reps"].includes(engine.sess.phase), "and opens on the first move, not a greeting");
 ok(engine.sess.timerSecs === engine.sess.timerMax, "with the ring full: nothing is counting down");
 ok(engine.sess.circuits.every(c => c.rounds === 1), "every block runs once");
-ok(engine.sess.circuits.some(c => c.exercises.some(e => e.name === "Pallof Press")),
-   "explore includes the prepMenu moves, which the plan counts never included");
+/* Round 16: there is no prep pair any more (prep, finisher and skill blocks
+   are gone on every light), so the check is that explore walks every move the
+   day trains — each station once. */
+{
+  const trained = new Set(engine.assembleCircuits("tuesday", "green").flatMap(c => c.exercises.map(e => e.name)));
+  const walked = new Set(engine.sess.circuits.flatMap(c => c.exercises.map(e => e.name)));
+  ok([...trained].every(n => walked.has(n)), "explore includes every move the day trains");
+}
 const exploreVm = svm.buildSessionVM({ inSession: true, isWide: true, detailOverlay: false, detailEx: null });
 const exploreHtml = sscreen.sessionScreen(exploreVm);
 ok(exploreVm.explore === true && /EXPLORE/.test(exploreHtml), "the screen says so, in a banner");
@@ -930,13 +936,12 @@ const todayKey = new Date().toLocaleString("en-US", { timeZone: "America/Edmonto
 store.saveSession({ isoDate: new Date().toISOString(), dayKey: todayKey, completedFully: true,
                     roundsDone: 3, xpVersion: store.XP_VERSION, perExercise: Array(18).fill(1) });
 const dayVM = tvm.buildTodayVM({ selectedDay: todayKey, expanded: {}, practiceMode: false, isWide: true });
-// Assert against the day the calendar actually lands on. Spa Sunday earns 0 by
-// design, so hard-coding "+360" made this test fail every Sunday and pass the
-// other six days — a flake that says nothing about the XP label.
-ok(data.DAYS[todayKey].spa
-   ? (dayVM.dayView.earnedXpLabel || "") === ""
-   : /\+360 XP earned/.test(dayVM.dayView.earnedXpLabel || ""),
-   "a finished 3-round day says +360 (and a spa day says nothing)");
+/* The row is a finished three-round TRAINING row (no sessionType), so it is
+   priced as one whichever weekday the calendar lands on. This expected "" on
+   a Sunday and failed every Sunday (Edmonton) on main as well: a training row
+   saved for Sunday is still a training row. */
+ok(/\+360 XP earned/.test(dayVM.dayView.earnedXpLabel || ""),
+   "a finished 3-round day says +360, whatever the weekday");
 localStorage.clear();
 
 /* --- view-models + screens render to strings without throwing --- */
@@ -1088,25 +1093,30 @@ let presThrew = "";
 try { P("as many as you like"); } catch (e) { presThrew = e.message; }
 ok(/parsePrescription/.test(presThrew), "an unreadable dose throws instead of silently counting to 10");
 
-/* Every rep exercise in the whole plan resolves — no fallbacks, anywhere. */
-const allRepEx = Object.values(data.DAYS).flatMap(d =>
-  [...Object.values(d.blocks || {}).flat(), ...(d.prepMenu || [])]).filter(ex => ex.byReps);
-ok(allRepEx.length > 60, "the plan really does have a lot of rep work (" + allRepEx.length + " instances)");
+/* Every rep exercise in the whole plan resolves — no fallbacks, anywhere.
+   Round 16: days list stations by key, so "the plan" is every step and round
+   variant of every station (store.allPlanMoves), not just the day tables. */
+const allRepEx = store.allPlanMoves().map(([, ex]) => ex).filter(ex => ex && ex.byReps);
+ok(allRepEx.length > 60, "the plan really does have a lot of rep work (" + allRepEx.length + " moves across the steps)");
 ok(allRepEx.every(ex => ex.prescription && ex.prescription.totalReps > 0),
    "every rep exercise in every day carries a real prescription");
+// The old parser fell back to 10 when it could not read a dose. A 10 now has
+// to be the plan's own number, written in the dose she reads.
 const tenners = allRepEx.filter(ex => ex.prescription.totalReps === 10);
-ok(tenners.length === 0, "and not one of them is the old hard-coded 10");
-const birdDog = allRepEx.find(ex => ex.name === "Bird Dog");
-ok(birdDog.prescription.totalReps === 16 && birdDog.prescription.sides === 2,
-   "Bird Dog 8/side is 16 reps across two sides — it was hard-coded to 10 total, one side");
-const bandRow = allRepEx.find(ex => ex.name === "Band Row");
-ok(bandRow.prescription.reps === 12, "Band Row 12 · 2-1-2 counts 12 — the tempo branch also defaulted to 10");
-const deadBug = allRepEx.find(ex => ex.name === "Dead Bug");
-ok(deadBug.prescription.tempo.join("-") === "2-0-2" && deadBug.tempoWords[0] === "Extend",
-   "Dead Bug keeps its own cadence AND its own words — it extends, it doesn't go up");
-const pullUps = allRepEx.find(ex => ex.name === "Clean Pull-Ups");
-ok(pullUps.prescription.reps === 2 && pullUps.prescription.repsHigh === 3,
-   "Clean Pull-Ups counts the low end of 2–3, then offers the extra");
+ok(tenners.every(ex => /\b10\b/.test(String(ex.dose || ""))),
+   "and every 10 is the plan's own 10, not the old hard-coded fallback: " + tenners.map(e => e.name + " (" + e.dose + ")").join(", "));
+const ninety = allRepEx.find(ex => ex.name === "90/90 Hip Switch, Hands Down");
+ok(ninety && ninety.prescription.totalReps === 12 && ninety.prescription.sides === 2,
+   "90/90 Hip Switch, 6 each way, is 12 reps across two sides");
+const lunge = allRepEx.find(ex => ex.name === "Side Lunge Holding a Box");
+ok(lunge && lunge.prescription.totalReps === 8 && lunge.prescription.sides === 2,
+   "Side Lunge, 4 each side, is 8 reps across two sides");
+const landing = allRepEx.find(ex => ex.name === "Drop Landing from 20 cm");
+ok(landing && landing.prescription.reps === 5 && landing.prescription.holdSeconds === 2,
+   "Drop Landing, 5 with a 2 s hold, keeps its hold");
+const pullUps = allRepEx.find(ex => ex.name === "Pull-Ups");
+ok(pullUps && (pullUps.prescription.setReps || []).join("+") === "4+3" && pullUps.prescription.totalReps === 7,
+   "Pull-Ups count 4 then 3 — two sets of their own size, 7 in total");
 
 /* Segments are walked in a real order, with a side switch between them. */
 const segs = data.prescriptionSegments(P("2×8/side"));
@@ -1128,43 +1138,25 @@ ok(tvm.planStats("monday").mins === Math.max(1, Math.round(engine.estimateSessio
    "the day card's minutes are the session's own estimate, not a stale authored number");
 ok(tvm.planStats("tuesday").moves === new Set(engine.assembleCircuits("tuesday", "green")
      .flatMap(c => c.exercises.map(e => e.name))).size,
-   "and its move count includes the prepMenu moves the session actually inserts");
+   "and its move count is the moves the session actually runs");
 
 /* --- the light sets the whole session, not just the round count -----------
-   A "red light" day used to run a full warm-up, full coordination, the prep
-   pair, a finisher and swim-skill — 65-72% of that weekday's green session,
-   which is not a light day. One policy now decides the blocks AND the rounds,
-   and everything downstream is derived from the circuits it produces. */
+   Round 16 (plan P9): every light runs the warm-up (two rounds) and the main
+   set; the light sets the main rounds — green 3, yellow 2, red 1. Prep,
+   coordination, finisher and swim-skill are gone on every light. */
 const TRAINING_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const blocksOf = (day, light) => engine.assembleCircuits(day, light).map(c => c.block);
-const mainRoundsOf = (day, light) => {
-  const m = engine.assembleCircuits(day, light).find(c => c.block === "main");
+const blockRoundsOf = (day, light, block) => {
+  const m = engine.assembleCircuits(day, light).find(c => c.block === block);
   return m ? m.rounds : 0;
 };
 TRAINING_DAYS.forEach(d => {
-  const green = blocksOf(d, "green"), yellow = blocksOf(d, "yellow"), red = blocksOf(d, "red");
-
-  ok(mainRoundsOf(d, "green") === 3 && mainRoundsOf(d, "yellow") === 2 && mainRoundsOf(d, "red") === 1,
+  ok(blockRoundsOf(d, "green", "main") === 3 && blockRoundsOf(d, "yellow", "main") === 2 && blockRoundsOf(d, "red", "main") === 1,
      d + ": the main rounds still follow the light");
-
-  // Green is the whole authored plan.
-  ok(green.includes("warmup") && green.includes("main") && green.includes("swimskill"),
-     d + ": green runs the full plan");
-
-  // Yellow drops prep and the finisher; keeps coordination.
-  ok(!yellow.includes("prep") && !yellow.includes("finisher"),
-     d + ": yellow drops the prep pair and the finisher");
-  ok(yellow.includes("coordination") === green.includes("coordination"),
-     d + ": yellow keeps coordination");
-
-  // Red drops coordination too.
-  ok(!red.includes("coordination") && !red.includes("prep") && !red.includes("finisher"),
-     d + ": red drops coordination, prep and the finisher");
-
-  // Warm-up and swim-skill survive every light — one prepares the body, the
-  // other is technique at almost no load.
-  ok(red.includes("warmup") && red.includes("swimskill"),
-     d + ": red still warms up and still does swim-skill");
+  ["green", "yellow", "red"].forEach(l => {
+    ok(blocksOf(d, l).join(",") === "warmup,main", d + ": " + l + " runs the warm-up and the main set, nothing else (" + blocksOf(d, l).join(",") + ")");
+    ok(blockRoundsOf(d, l, "warmup") === data.WARMUP_ROUNDS, d + ": " + l + " warms up for " + data.WARMUP_ROUNDS + " rounds");
+  });
 
   // A lighter light is never a LONGER session.
   const g = engine.estimateSessionSecs(engine.assembleCircuits(d, "green"));
@@ -1185,6 +1177,18 @@ TRAINING_DAYS.forEach(d => {
 /* Recovery is its own content, whatever weekday it lands on. */
 ok(blocksOf("monday", "recovery").every(b => b === "recovery"),
    "a weekday that resolves to Recovery runs recovery content only");
+/* Round 16 (Q8): and on a weekday that content is the stretch plus one easy
+   warm-up round, a step down — not the Sunday list. */
+{
+  const rec = engine.assembleCircuits("monday", "recovery");
+  const names = rec.flatMap(c => c.exercises.map(e => e.name));
+  ok(rec.length === 1 && rec[0].rounds === 1, "a weekday Recovery is one pass");
+  ok(data.MORNING.every(m => names.includes(m.name)), "with the whole stretch in it");
+  ok(names.length === data.MORNING.length + (data.DAYS.monday.blocks.warmup || []).length,
+     "and one warm-up round after it (" + names.length + " moves)");
+  ok(!(data.DAYS.sunday.recovery || []).some(r => r.name && names.includes(r.name) && !data.MORNING.some(m => m.name === r.name)),
+     "and none of Sunday's own list");
+}
 ok(data.LIGHT_ROUNDS.green === 3 && data.LIGHT_ROUNDS.recovery === 0,
    "the round counts are derived from the one policy object");
 ok(Object.keys(data.LIGHT_SESSION_POLICY).length === 4, "which covers all four lights");
@@ -1277,7 +1281,8 @@ let s1 = await runSession({ dayKey: "monday", light: "green", gateUnlocked: true
 ok(s1.running === false, "a green session runs to the end on a fake clock");
 ok(s1.ledger.length > 0, "and writes a completion ledger");
 ok(s1.roundsCompleted === 3, "3 main rounds trained reads as 3 — it used to add every block in too");
-ok(s1.blocksCompleted >= 4, "blocks are counted separately (" + s1.blocksCompleted + ")");
+// Round 16: a day is two blocks, the warm-up and the main set.
+ok(s1.blocksCompleted >= 2, "blocks are counted separately (" + s1.blocksCompleted + ")");
 const mainRows = s1.ledger.filter(l => l.block === "main");
 ok(new Set(mainRows.map(l => l.round)).size === 3, "and the ledger holds a row per exercise PER ROUND");
 ok(s1.ledger.every(l => l.status === "done"), "everything done reads as done");
@@ -1297,8 +1302,9 @@ const sided = s1.ledger.filter(l => l.segmentsPlanned > 1 && l.driver === "reps"
 ok(sided.length > 0, "the day contains multi-segment rep work");
 ok(sided.every(l => l.segmentsDone === l.segmentsPlanned),
    "and every segment of it was walked — rep moves never switched sides at all before");
-const dbRow = s1.ledger.find(l => l.name === "Dead Bug");
-ok(dbRow.repsPlanned === 16 && dbRow.repsCounted === 16, "Dead Bug counted all 16 reps, 8 to a side");
+// Round 16: the 90/90 switch, 6 each way, is the two-sided rep move of the week.
+const ninetyRow = s1.ledger.find(l => l.name === "90/90 Hip Switch, Hands Down");
+ok(ninetyRow && ninetyRow.repsPlanned === 12 && ninetyRow.repsCounted === 12, "90/90 Hip Switch counted all 12 reps, 6 each way");
 
 /* Running the real app caught this one: with the voice ON but no installed
    voices, speakAndWait resolves instantly, a whole rep set flew past in
@@ -2252,8 +2258,11 @@ ok(store.countsAsTrained({ ...capBase, roundsDone: 3, safetyStop: true }) === fa
    PHASE 1 — recovery is a safety mode, not a one-round workout
    ============================================================ */
 
-/* --- the assembly: no workout blocks anywhere in the week --- */
-const WORKOUT_BLOCKS = ["warmup", "coordination", "main", "prep", "finisher"];
+/* --- the assembly: no workout blocks anywhere in the week ---
+   Round 16 (Q8): a weekday Recovery is the stretch plus ONE easy warm-up
+   round (a step down) — so warm-up moves are allowed in it, run once, and
+   nothing of the main set, prep, finisher or coordination is. */
+const WORKOUT_BLOCKS = ["coordination", "main", "prep", "finisher"];
 
 for (const dk of ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]) {
   const cs = engine.assembleCircuits(dk, "recovery");
@@ -2261,14 +2270,20 @@ for (const dk of ["monday", "tuesday", "wednesday", "thursday", "friday", "satur
   ok(cs.every(c => c.block === "recovery"),
      dk + " Recovery assembles a recovery circuit and nothing else");
   ok(cs.every(c => c.exercises.every(e => !WORKOUT_BLOCKS.includes(e.block))),
-     dk + " Recovery contains no warm-up/coordination/main/prep/finisher work");
+     dk + " Recovery contains no main/prep/finisher/coordination work");
   ok(cs.every(c => c.rounds === 1), dk + " Recovery is one pass, never a round count");
 }
-/* It uses the EXISTING recovery movements — no invented exercises. */
-const recNames = new Set(engine.assembleRecoveryCircuit("sunday")[0].exercises.map(e => e.name));
+/* It uses the plan's own moves — the stretch and the day's warm-up at one
+   step down — no invented exercises (round 16, Q8). */
+const warmLow = (dk) => (data.DAYS[dk].blocks.warmup || []).map(e => {
+  const def = data.STEPS[e.station];
+  const step = Math.max(1, store.stationStep(e.station) - 1);
+  return def.levels[step - 1].name;
+});
+const recNames = new Set(data.MORNING.map(m => m.name).concat(warmLow("monday")));
 const monRecNames = engine.assembleCircuits("monday", "recovery")[0].exercises.map(e => e.name);
 ok(monRecNames.length > 0 && monRecNames.every(n => recNames.has(n)),
-   "a weekday Recovery uses only the existing recovery movements");
+   "a weekday Recovery uses only the stretch and the warm-up a step down");
 
 /* --- zero must survive the light lookup --- */
 ok(engine.roundsForLight("recovery") === 0, "recovery asks for zero rounds, and zero stays zero");
@@ -2947,12 +2962,15 @@ ok(rwWarm && !rwWarm.exercises.some(ex => stoppedInWarmup.includes(ex.name)),
 ok(resumedWarmup.bankedCredit === warmProg.bankedCredit,
    "and the session carries the credit the day has already been paid");
 
-/* A block banked down to nothing simply does not run. */
-const fullWarm = engine.assembleCircuits("tuesday", "green", {})
-  .find(c => c.block === "warmup").exercises.map(ex => ex.name);
-const noWarm = engine.assembleCircuits("tuesday", "green", { skipMoves: { warmup: fullWarm } });
+/* A block banked down to nothing simply does not run. Round 16: the warm-up
+   runs two rounds and is banked by ROUND (planResume's warmupRoundsDone), so
+   a warm-up whose every round is done drops out. */
+const noWarm = engine.assembleCircuits("tuesday", "green", { warmupRoundsDone: data.WARMUP_ROUNDS });
 ok(!noWarm.some(c => c.block === "warmup"),
-   "a warm-up whose every move is banked drops out, same as a retired block");
+   "a warm-up whose every round is done drops out, same as a retired block");
+const halfWarm = engine.assembleCircuits("tuesday", "green", { warmupRoundsDone: 1 }).find(c => c.block === "warmup");
+ok(halfWarm && halfWarm.rounds === data.WARMUP_ROUNDS - 1 && halfWarm.roundBase === 2,
+   "and one with round 1 done runs round 2 only, numbered as round 2");
 
 /* --- MAIN RESUMES INTO A RAGGED ROUND -------------------------------------
    Main's unit is the round, so a round interrupted halfway is neither finished
@@ -3014,12 +3032,16 @@ ok(outcome.mainRoundsFromLedger(wholeRemainder, raggedByRound) === 1,
    "and finishing it credits the interrupted round exactly once");
 
 /* A partial move is real work, and is still not a finished move: it is offered
-   again rather than banked, so it never ends up permanently half-done. Short-Foot
-   is a 20s timed warm-up hold; ending it around 5s is past MIN_EXERCISE_SECS and
-   well under DONE_WORK_FRACTION, so it lands as `partial` rather than skipped. */
-const CUT = "Short-Foot";
+   again rather than banked, so it never ends up permanently half-done.
+   Round 16: the warm-up runs two rounds, round 1 one step down. With the Side
+   station set to step 2, round 1 is Side Shuffle and round 2 Slow Carioca — a
+   30 s timed move; ending it around 5 s is past MIN_EXERCISE_SECS and well
+   under DONE_WORK_FRACTION, so it lands as `partial` rather than skipped, after
+   a whole finished round 1 around it. */
+const sideAtTwo = () => store.setStationStep("side", 2);   // runSession wipes the device first
+const CUT = "Slow Carioca";
 let cutShort = null;
-await runSession({ dayKey: "tuesday", light: "green", gateUnlocked: true }, {
+await runSession({ dayKey: "tuesday", light: "green", gateUnlocked: true, seed: sideAtTwo }, {
   onTick: (ms, sess) => {
     if (sess.phase === "formcheck") { engine.pickClean(); return; }
     if (!cutShort && sess.phase === "work" && sess.currentEx
@@ -3047,14 +3069,14 @@ ok((partialProg.partials.warmup || []).includes(cutShort),
 ok(Number(partialProg.bankedCredit) === (partialProg.moves.warmup || []).length,
    "and it earns no banked credit: the streak and the XP still read `done` only");
 const resumedPartial = await runSession({ dayKey: "tuesday", light: "green", gateUnlocked: true,
-  seed: () => store.saveDayProgress("tuesday", partialProg)
+  seed: () => { sideAtTwo(); store.saveDayProgress("tuesday", partialProg); }
 });
 ok(!(resumedPartial.circuits.find(c => c.block === "warmup") || { exercises: [] })
      .exercises.some(ex => ex.name === cutShort),
    "so the next attempt does not hand it back to her unasked");
 const resumedRedo = await runSession({ dayKey: "tuesday", light: "green", gateUnlocked: true,
   redoPartials: true,
-  seed: () => store.saveDayProgress("tuesday", partialProg)
+  seed: () => { sideAtTwo(); store.saveDayProgress("tuesday", partialProg); }
 });
 ok((resumedRedo.circuits.find(c => c.block === "warmup") || { exercises: [] })
      .exercises.some(ex => ex.name === cutShort),
@@ -3062,9 +3084,10 @@ ok((resumedRedo.circuits.find(c => c.block === "warmup") || { exercises: [] })
 /* THE DAY'S REPORTING IS UNTOUCHED BY ANY OF IT. Only what the next sitting is
    OFFERED changed, which is why the credit assertion above is the one that
    matters: a move she cut short is still not a movement she finished. */
-ok(!(resumedRedo.circuits.find(c => c.block === "warmup") || { exercises: [] })
-     .exercises.some(ex => (partialProg.moves.warmup || []).includes(ex.name)),
-   "while a move she genuinely finished is never offered back, either way");
+// By round (round 16): the round she finished is never offered back.
+ok(!resumedRedo.circuits.some(c => c.block === "warmup" && engine.roundNumber(c, 1) === 1)
+   && !resumedPartial.circuits.some(c => c.block === "warmup" && engine.roundNumber(c, 1) === 1),
+   "while a round she genuinely finished is never offered back, either way");
 
 /* --- A DAY TRAINED IN TWO GOES, END TO END --------------------------------
    The whole point of the banking, proven the only way that counts: run a real
@@ -3140,11 +3163,16 @@ ok(store.dayRoundsPlanned({ roundsPlanned: 2, roundsDone: 2 }) === 2,
 
 /* Prep is the one block deliberately re-run rather than banked: it is the
    movement prep for main, and skipping it would send a resume into main cold. */
-ok((data.DAYS.tuesday.prepMenu || []).length > 0, "tuesday has a prep menu to test with");
+// Round 16: no day has a prep menu (prep is gone on every light), so there is
+// nothing to re-run; the rule is kept for a plan that brings one back.
 ok(!(midProg.moves.prep || []).length, "prep moves are never banked");
-const resumedPrep = secondSitting.circuits.find(c => c.block === "prep");
-ok(resumedPrep && resumedPrep.exercises.length === data.DAYS.tuesday.prepMenu.length,
-   "so a resume runs the whole prep menu again, rather than going into main cold");
+if ((data.DAYS.tuesday.prepMenu || []).length) {
+  const resumedPrep = secondSitting.circuits.find(c => c.block === "prep");
+  ok(resumedPrep && resumedPrep.exercises.length === data.DAYS.tuesday.prepMenu.length,
+     "so a resume runs the whole prep menu again, rather than going into main cold");
+} else {
+  ok(!secondSitting.circuits.some(c => c.block === "prep"), "and with no prep menu, a resume runs none");
+}
 
 /* Care and try-it still never touch the training day — the same ownsDayProgress
    guard the round banking uses. */
@@ -3368,8 +3396,10 @@ engine.exitSession();
 const thuMain = engine.assembleCircuits("thursday", "green")
   .find(c => c.block === "main");
 const thuPerRound = thuMain.exercises.length;
-ok(thuPerRound === 5 && thuMain.rounds === 3,
-   "Thursday Green's main block is 5 moves × 3 rounds (" + thuPerRound + "×" + thuMain.rounds + ")");
+// Round 16: Thursday is the Nordic station, the shoulder turn-out / turn-in
+// row after it (rounds 1–2), and five core stations.
+ok(thuPerRound === (data.DAYS.thursday.blocks.main || []).length && thuPerRound === 7 && thuMain.rounds === 3,
+   "Thursday Green's main block is 7 stations × 3 rounds (" + thuPerRound + "×" + thuMain.rounds + ")");
 
 const thuLedger = [];
 for (let r = 1; r <= 3; r++) {
@@ -3385,7 +3415,7 @@ const thuRow = {
   expectedWork: thuLedger.length, expectedByRound: thuExpected, ledger: thuLedger
 };
 ok(outcome.outcomeOf({ ...thuRow, roundsDone: 3 }).mainRoundsDone === 3,
-   "fifteen finished main rows are three finished main rounds");
+   "every finished main row of three rounds is three finished main rounds");
 ok(store.xpForSession({ ...thuRow, roundsDone: 3 }) === 360,
    "and a full Thursday Green pays 360 XP");
 
@@ -3410,7 +3440,9 @@ const stopInRest = await runSession({ dayKey: "thursday", light: "green", gateUn
   onTick: (ms, sess) => {
     if (sess.phase === "formcheck") { engine.pickClean(); return; }
     if (sess.phase === "intent") { engine.advance(); return; }
-    if (sess.phase === "roundRest" && sess.round === 1 && sess.running) {
+    // The MAIN set's round rest (round 16: the warm-up runs two rounds and
+    // has a round rest of its own first).
+    if (sess.phase === "roundRest" && sess.round === 1 && (sess.circuits[sess.ci] || {}).block === "main" && sess.running) {
       stoppedInRoundRest = true;
       engine.endEarly();
     }
@@ -3661,8 +3693,14 @@ ok(!(warmAfter.done || []).includes("warmup"),
    "a warm-up with a skipped move is NOT retired — it used to be, skipped move and all");
 ok((warmAfter.moves && warmAfter.moves.warmup || []).length > 0,
    "and the moves she did finish are still banked by name, so a resume does not re-ask for them");
-ok(!(warmAfter.moves.warmup || []).includes(skippedName),
-   "while the move she skipped is not among them: it comes back");
+// Round 16: the warm-up runs two rounds, so round 2's row of the same name can
+// be banked; what must not be banked is the ROUND-1 row she skipped, and the
+// resume must hand that move back.
+ok(!(warmAfter.rows || []).some(r => r.block === "warmup" && r.round === 1 && r.name === skippedName),
+   "while the row she skipped is not among them");
+const warmResume = engine.planResume("tuesday", "green").circuits.filter(c => c.block === "warmup");
+ok(warmResume.some(c => c.exercises.some(e => e.name === skippedName || (e.byRound || []).some(v => v && v.name === skippedName))),
+   "so the move she skipped comes back on the resume");
 
 /* --- 6. ONE DAY OF TRAINING HAS ONE IDENTITY ------------------------------
    Resume was keyed on the weekday and the date, and records were told apart by
@@ -4193,12 +4231,17 @@ store.setOnlineForTest(true);
   await runSession({ dayKey: "monday", light: "yellow", gateUnlocked: true }, {
     onTick: (ms, sess) => {
       if (sess.phase === "formcheck") { engine.pickClean(); return; }
-      if (sess.phase === "roundRest") { sawRoundRest = true; if (engine.canGoBack()) offeredAcrossRound = true; }
+      // Round 16: the warm-up runs two rounds too; its rounds are not counted
+      // rounds, so the rule is about the MAIN set's round rest.
+      if (sess.phase === "roundRest" && (sess.circuits[sess.ci] || {}).block === "main") { sawRoundRest = true; if (engine.canGoBack()) offeredAcrossRound = true; }
       // The section rest is still inside the block (its close runs after the
       // rest), so redoing its last move is honoured there; the first move of
       // the NEXT block is where the previous block is behind her.
       if (sess.phase === "sectionRest") sawSectionRest = true;
-      if (["work", "reps"].includes(sess.phase) && sess.ei === 0 && sess.stepIdx > 0 && engine.canGoBack()) offeredAcrossBlock = true;
+      // The first move of a new BLOCK (warm-up round 2 starts at ei 0 too, but
+      // inside the same block).
+      const prev = sess.steps[sess.stepIdx - 1], cur = sess.steps[sess.stepIdx];
+      if (["work", "reps"].includes(sess.phase) && prev && cur && prev.ci !== cur.ci && engine.canGoBack()) offeredAcrossBlock = true;
     }
   });
   ok(sawRoundRest && sawSectionRest, "the run passed a round break and a block break");
@@ -4268,8 +4311,13 @@ store.setOnlineForTest(true);
     expectedWork: 30, outcomeVersion: outcome.OUTCOME_VERSION,
     ledger: Array.from({ length: 4 }, (_, i) => ({ name: "w" + i, block: "warmup", round: 1, status: "done" })) });
   const greenCard = tvm.buildTodayVM({ selectedDay: "tuesday", expanded: {}, isWide: true }).dayView;
-  ok(/Finish remaining/.test(greenCard.ctaLabel) && greenCard.ctaAction === "goSession", "a day with moves left is still offered them");
-  ok(/Still open:/.test(greenCard.doneSub) && !/Still open:[^.]*Warm-Up/.test(greenCard.doneSub), "and the list of what is open leaves out the finished warm-up");
+  // Round 16 (R4 A): today's card lists the three parts in place of the old
+  // "Finish remaining" button; what is still open is each part's own Start.
+  const gp = greenCard.parts;
+  const gpi = k => gp && gp.items.find(i => i.key === k);
+  ok(gp && gpi("main") && !gpi("main").done && gpi("main").action === "goPart",
+     "a day with moves left is still offered them (the Main set part starts)");
+  ok(gpi("warmup") && gpi("warmup").done, "and the finished warm-up shows as done, not open");
   unpin();
   localStorage.clear(); store.migrate();
 }
@@ -4420,7 +4468,10 @@ store.setOnlineForTest(true);
      name, so a fabricated { name } would read as a floor move. */
   const byName = new Map();
   Object.values(data.DAYS).forEach(d => Object.values(d.blocks || {}).flat()
-    .concat(d.prepMenu || []).forEach(e => { if (e && e.name) byName.set(e.name, e); }));
+    .concat(d.prepMenu || []).forEach(e => {
+      // Round 16: a station's later rounds can be a different move (byRound).
+      [e].concat((e && e.byRound) || []).forEach(v => { if (v && v.name) byName.set(v.name, v); });
+    }));
   const perBreak = Object.keys(restTicks).map(n => [n, restTicks[n] / restEpisodes[n]]);
   const isSetup = n => data.needsSetup(byName.get(n) || { name: n });
   const setupRests = perBreak.filter(([n]) => isSetup(n));
@@ -4477,16 +4528,28 @@ store.setOnlineForTest(true);
      "and the grown-up's consistency grid agrees with it, rather than painting the day partial");
 
   /* The Today card names what is still owed, so the offer reads like the ten
-     minutes it is rather than another whole session. */
+     minutes it is rather than another whole session.
+     Round 16: pinned to a Tuesday (Sunday has no warm-up, so on a Sunday this
+     used to fail on main too), names read from the assembled plan (a station
+     takes its name from her step), and the warm-up runs two rounds. */
+  const unpinOpen = pinClock("2026-09-15T18:00:00Z");   // a Tuesday, noon Edmonton
+  const oDay = util.edmontonDayKey(), oIso = new Date().toISOString();
+  const ofrag = (id, ledger) => ({ ...frag(id, ledger), dayKey: oDay, isoDate: oIso });
+  const wr = (name, status, round) => ({ ...w(name, status), round });
   localStorage.clear(); store.migrate();
-  const warm = (data.DAYS[day].blocks.warmup || []).map(e => e.name);
-  ok(warm.length >= 3, "the day has a warm-up to leave part-finished");
-  store.saveSession(frag("w-open2", [w(warm[0], "done"), w(warm[1], "done"), w(warm[2], "skipped")]));
-  store.saveDayProgress(day, { done: [], moves: { warmup: warm.slice(0, 2) },
+  const warmC = engine.assembleCircuits(oDay, "green").find(c => c.block === "warmup");
+  const warm = warmC ? warmC.exercises.map(e => e.name) : [];
+  ok(oDay === "tuesday" && warm.length >= 3 && warmC.rounds === data.WARMUP_ROUNDS,
+     "the day has a warm-up to leave part-finished");
+  store.saveSession(ofrag("w-open2", [w(warm[0], "done"), w(warm[1], "done"), w(warm[2], "skipped")]));
+  store.saveDayProgress(oDay, { done: [], moves: { warmup: warm.slice(0, 2) },
+    rows: warm.slice(0, 2).map(n => ({ block: "warmup", name: n, round: 1, status: "done", secs: 30 })),
     mainRoundsCompleted: 0, bankedCredit: 2, lockedLight: "green", light: "green",
     workoutInstanceId: "w-open2" });
-  const openCard = tvm.buildTodayVM({ selectedDay: day, expanded: {}, isWide: true }).dayView;
-  ok(/Finish remaining moves/.test(openCard.ctaLabel), "the card offers to finish what is left");
+  const openCard = tvm.buildTodayVM({ selectedDay: oDay, expanded: {}, isWide: true }).dayView;
+  const op = k => openCard.parts && openCard.parts.items.find(i => i.key === k);
+  ok(op("warmup") && !op("warmup").done && op("main") && !op("main").done && openCard.ctaAction === "goChain",
+     "the card offers to finish what is left (its open parts, and the all-parts button)");
   ok(/Still to do:|Still open:/.test(openCard.doneSub),
      "and names it: " + JSON.stringify(openCard.doneSub));
   ok(/finish today and it's a full day/i.test(openCard.doneSub),
@@ -4494,14 +4557,18 @@ store.setOnlineForTest(true);
 
   /* Down to a couple of moves, it names the MOVES rather than the blocks. */
   localStorage.clear(); store.migrate();
-  const allButOne = warm.slice(0, warm.length - 1);
-  store.saveSession(frag("w-open3", allButOne.map(n => w(n, "done")).concat([w(warm[warm.length - 1], "skipped")])));
-  store.saveDayProgress(day, { done: ["coordination", "main", "prep", "finisher", "swimskill"],
-    moves: { warmup: allButOne }, mainRoundsCompleted: 3, bankedCredit: allButOne.length,
+  const allRows = [];
+  for (let r = 1; r <= warmC.rounds; r++) warm.forEach(n => allRows.push([n, r]));
+  const last = allRows.pop();
+  store.saveSession(ofrag("w-open3", allRows.map(([n, r]) => wr(n, "done", r)).concat([wr(last[0], "skipped", last[1])])));
+  store.saveDayProgress(oDay, { done: ["coordination", "main", "prep", "finisher", "swimskill"],
+    moves: { warmup: warm.slice() }, mainRoundsCompleted: 3, bankedCredit: allRows.length,
+    rows: allRows.map(([n, r]) => ({ block: "warmup", name: n, round: r, status: "done", secs: 30 })),
     lockedLight: "green", light: "green", workoutInstanceId: "w-open3" });
-  const oneLeft = tvm.buildTodayVM({ selectedDay: day, expanded: {}, isWide: true }).dayView;
-  ok(oneLeft.doneSub.includes(warm[warm.length - 1]),
+  const oneLeft = tvm.buildTodayVM({ selectedDay: oDay, expanded: {}, isWide: true }).dayView;
+  ok(String(oneLeft.doneSub || "").includes(last[0]),
      "with one move outstanding it names that move: " + JSON.stringify(oneLeft.doneSub));
+  unpinOpen();
 
   /* But a partial that is never finished stays partial — the No-Debt rule is
      not weakened, and yesterday's leftovers are not offered today. */
@@ -4667,11 +4734,16 @@ store.setOnlineForTest(true);
 
 /* EVERY REP MOVE IN THIS APP SAYS ITS WHOLE DOSE.
    Not a spot-check: a derived dose is only worth having if it holds for all of
-   them, and this is the sweep that would have caught Band Ankle 4-Way. */
+   them, and this is the sweep that would have caught Band Ankle 4-Way.
+   Round 16: swept over every move the plan can run (every step of every
+   station, every round variant, the stretch and Sunday), not the raw blocks,
+   whose stations take their names from her step. */
 {
-  const repEx = Object.values(data.DAYS).flatMap(d => Object.values(d.blocks || {}).flat()
-    .concat(d.prepMenu || [])).filter(e => e.byReps);
-  ok(repEx.length > 60, "there are rep moves to check (" + repEx.length + ")");
+  const planMoves = [];
+  { const seen = new Set();
+    store.allPlanMoves().forEach(([, e]) => { const k = e.name + "|" + e.dose; if (!seen.has(k)) { seen.add(k); planMoves.push(e); } }); }
+  const repEx = planMoves.filter(e => e.byReps);
+  ok(repEx.length > 30, "there are rep moves to check (" + repEx.length + ")");
   repEx.forEach(ex => {
     const d = data.doseLines(ex);
     ok(d.big && !/\/(dir|side|leg|arm)/.test(d.big),
@@ -4682,49 +4754,51 @@ store.setOnlineForTest(true);
     }
     ok(data.spokenDose(ex), ex.name + ": the coach has something to say");
   });
-  const ankle = repEx.find(e => e.name === "Band Ankle 4-Way");
-  // Both ankles since Nov 2026 (it trained one ankle only).
-  ok(ankle && ankle.prescription.totalReps === 64, "Band Ankle 4-Way is 8 \u00d7 4 ways on each ankle: sixty-four reps");
-  ok(data.doseLines(ankle).big === "8 \u00d7 4 ways, each side", "the ring says how many ways: " + data.doseLines(ankle).big);
-  ok(data.doseLines(ankle).sub === "64 reps in total", "and the line below says the total");
-  ok(data.spokenDose(ankle) === "8 reps per side in each of 4 directions, 64 in total",
-     "and the coach says the same thing: " + data.spokenDose(ankle));
-  const hip = repEx.find(e => e.name === "Hip Circles");
-  ok(hip && hip.prescription.dirs === 2 && hip.prescription.sides === 2 && hip.prescription.totalReps === 32,
-     "Hip Circles states its two directions rather than inheriting a guess");
+  // Round 16 pins (plan file): Pull-Ups 4 + 3 (best 7); calf raise 4 each leg.
+  const pull = repEx.find(e => e.name === "Pull-Ups");
+  ok(pull && pull.prescription.totalReps === 7 && JSON.stringify(pull.prescription.setReps) === "[4,3]",
+     "Pull-Ups is a set of 4 and a set of 3: seven reps");
+  ok(data.doseLines(pull).big === "4 + 3", "the ring says the two sets: " + data.doseLines(pull).big);
+  ok(data.doseLines(pull).sub === "7 reps in total", "and the line below says the total");
+  ok(data.spokenDose(pull) === "4, then 3 reps", "and the coach says the same thing: " + data.spokenDose(pull));
+  const calf = repEx.find(e => e.name === "Slow Single-Leg Calf Raise with a Backpack");
+  ok(calf && calf.prescription.sides === 2 && calf.prescription.totalReps === 8,
+     "the calf raise is 4 on each leg, eight in all");
 
   /* A clock is a clock: no timed move may wear a rep-shaped dose. */
-  const timed = Object.values(data.DAYS).flatMap(d => Object.values(d.blocks || {}).flat()
-    .concat(d.prepMenu || [])).filter(e => !e.byReps && e.work > 0);
+  const timed = planMoves.filter(e => !e.byReps && e.work > 0);
   timed.forEach(ex => ok(!/\breps?\b|\/dir|\/leg/.test(ex.dose || ""),
     ex.name + ": a timed move does not promise reps: " + JSON.stringify(ex.dose)));
 }
 
-/* ---- WEEK SIDE CHECK (Nov 2026) ------------------------------------------
+/* ---- WEEK SIDE CHECK (Nov 2026; moves of round 16) -----------------------
    Streamline Hold was split LEFT / RIGHT after "2×20s" became "20s each side"
    by mistake (19 Sep), then the side update made it real (17 Oct). Every move
-   named here is pinned: two-sided or not. */
+   named here is pinned: two-sided or not, as the plan file doses it. */
 {
-  const moves = Object.values(data.DAYS).flatMap(d =>
-    [...Object.values(d.blocks || {}).flat(), ...(d.prepMenu || []), ...(d.recoveryHolds || [])]);
+  const moves = store.allPlanMoves().map(([, e]) => e);
   const twoSided = ex => !!ex.eachSide || !!(ex.prescription && ex.prescription.sides > 1);
-  const ONE = ["Streamline Hold", "Light Streamline Hold", "Towel-Band Catch Pull", "90/90 Hip Switch",
-               "Band Pass-Through", "Band Row", "Wall Slides", "Cat-Camel", "Superman"];
-  const TWO = ["Band Ankle 4-Way", "Hip Circles", "Dead Bug", "Bird Dog", "Glute Bridge March",
-               "Long-Axis Rotation Roll", "Single-Arm Band Row", "Chair High-Elbow Catch",
-               "Single-Leg Balance Reach", "Leg Swings", "Shoulder CARs", "Side-Lying Breath Rehearsal"];
+  const ONE = ["Pull-Ups", "Nordic Lower", "Easy Streamline Hold", "Dead Bug Ball Squeeze Hold",
+               "Glute Bridge Hold", "Prone Streamline Hold", "Drop Landing from 20 cm", "Pogo Hops in Place",
+               "Band Toe Walk to the Side", "A-Skip", "Side Shuffle", "Middle Split"];
+  const TWO = ["Band Shoulder Turn-Out", "Band Shoulder Turn-In", "Slow Single-Leg Calf Raise with a Backpack",
+               "Side Plank on the Knees", "Half-Kneeling Pallof Press", "Single-Leg Glute Bridge",
+               "90/90 Hip Switch, Hands Down", "Single-Leg Balance, Eyes Open", "Side Lunge Holding a Box",
+               "Sleeper Stretch", "Easy Single-Leg Balance", "Doorway Chest Stretch"];
   ONE.forEach(n => { const m = moves.filter(e => e.name === n);
     ok(m.length > 0 && m.every(e => !twoSided(e)), n + ": no LEFT / RIGHT"); });
   TWO.forEach(n => { const m = moves.filter(e => e.name === n);
     ok(m.length > 0 && m.every(twoSided), n + ": LEFT then RIGHT"); });
-  moves.filter(e => e.name === "Streamline Hold").forEach(e =>
-    ok(e.prescription.reps === 2 && e.prescription.holdSeconds === 20 && e.dose === "2×20s", "Streamline Hold is 2 holds of 20s"));
-  const sh = moves.find(e => e.name === "Streamline Hold");
+  moves.filter(e => e.name === "Easy Streamline Hold").forEach(e =>
+    ok(e.prescription.reps === 2 && e.prescription.holdSeconds === 20, "Easy Streamline Hold is 2 holds of 20s"));
+  const sh = moves.find(e => e.name === "Easy Streamline Hold");
   ok(data.doseLines(sh).big === "2" && data.doseLines(sh).sub === "20s hold each", "the ring says how long each hold is: " + JSON.stringify(data.doseLines(sh)));
   ok(data.spokenDose(sh) === "2 holds of 20 seconds", "and the coach says it: " + data.spokenDose(sh));
-  // A dose written "/side" or "each side" runs both sides.
-  moves.forEach(e => { const said = String(e.dose || e.repsDetail || "");
-    if (/\/side|each side/i.test(said)) ok(twoSided(e), e.name + ": its dose says per side, so it runs both sides"); });
+  // A dose written "/side" or "each side" runs both sides. (Sunday's foam-roller
+  // lines are plain list items with one clock — "60s/side" is read by the
+  // recovery runner, unchanged in round 16 — so only built moves are swept.)
+  moves.filter(e => e.prescription).forEach(e => { const said = String(e.dose || e.repsDetail || "");
+    if (/\/side|each side|each leg|each arm/i.test(said)) ok(twoSided(e), e.name + ": its dose says per side, so it runs both sides"); });
 }
 
 console.log(`\n✓ smoke tests passed (${passed} assertions)\n`);

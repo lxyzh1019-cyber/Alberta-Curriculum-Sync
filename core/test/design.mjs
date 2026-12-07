@@ -779,9 +779,11 @@ guScan("with data");
 {
   /* A3: the library, one fold per block, the first open, every move kept. */
   const vm = gvm.buildGrownupVM({ gsScope: "week", grownupTab: "library", isWide: true });
+  /* Round 16: days list stations by key, so the week's moves are every step
+     and round variant of the plan, the recovery lists and the morning stretch
+     (store.allPlanMoves — the same reading the library is built from). */
   const flat = new Set();
-  Object.values(data.DAYS).forEach(day => Object.values(day.blocks || {}).flat().concat(day.prepMenu || [], day.recovery || [])
-    .forEach(ex => { if (ex && ex.name) flat.add(ex.name); }));
+  store.allPlanMoves().forEach(([, ex]) => { if (ex && ex.name) flat.add(ex.name); });
   const html = drawG("library");
   const folds = (html.match(/<details data-lib-block="[^"]*"( open)?>/g) || []);
   ok(vm.libraryGroups.length > 1 && folds.length === vm.libraryGroups.length,
@@ -789,9 +791,9 @@ guScan("with data");
   ok(/ open>$/.test(folds[0]) && folds.slice(1).every(f => !/ open>$/.test(f)), "grownup library: the first fold is open, the rest closed");
   ok(vm.libraryGroups.reduce((n, g) => n + g.count, 0) === flat.size && vm.libraryList.length === flat.size
      && (html.match(/▶ Watch the move</g) || []).length === flat.size,
-     "grownup library: every move is kept — " + flat.size + " moves, the old flat count");
+     "grownup library: every move is kept — " + flat.size + " moves, the plan's flat count");
   ok(vm.libraryGroups.every(g => g.label === (data.BLOCK_LABEL[g.block] || g.block)), "grownup library: each fold is named by BLOCK_LABEL");
-  const order = [...data.BLOCK_ORDER, "prep", "recovery"];
+  const order = [...data.BLOCK_ORDER, "prep", "recovery", "morning"];   // round 16: the morning stretch last
   ok(vm.libraryGroups.every((g, i, a) => i === 0 || order.indexOf(a[i - 1].block) < order.indexOf(g.block)),
      "grownup library: folds in the order a day runs its blocks");
   ok(/<summary style="min-height:48px;[^"]*font-size:15px;/.test(html), "grownup library: each fold's summary is 48px, 15px");

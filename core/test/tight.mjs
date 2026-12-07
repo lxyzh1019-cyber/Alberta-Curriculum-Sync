@@ -55,7 +55,7 @@ let tightSecs = 0, looseSecs = 0;
   const base = await runSession({ dayKey: "sunday", light: "recovery" }, answering("loose"));
   looseSecs = last().durationSecs;
   const seen = [];
-  await runSession({ dayKey: "sunday", light: "recovery", limitMs: 7200000 }, answering("tight", seen));
+  await runSession({ dayKey: "sunday", light: "recovery", limitMs: 4 * 3600000 }, answering("tight", seen));   // round 16: a longer Sunday
   const rec = last();
   tightSecs = rec.durationSecs;
   same(seen.length, MOVES * (engine.TIGHT_MAX_EXTRA + 1), "Still tight: asked 1 + 2 times per move");
@@ -69,7 +69,7 @@ let tightSecs = 0, looseSecs = 0;
 {
   const sore = menu.find(ex => ex.area != null);
   const readiness = { answers: { q_pain: "no" }, zoneSev: { [sore.area]: 2 }, severity: 2, resultSource: "bodycheck" };
-  await runSession({ dayKey: "sunday", light: "recovery", readiness }, answering("tight"));
+  await runSession({ dayKey: "sunday", light: "recovery", readiness, limitMs: 4 * 3600000 }, answering("tight"));
   const t = last().tightness[sore.name];
   ok(t && t.sore === true && t.extra === 0 && t.stillTight === true, "a sore zone: recorded tight and sore, no extra round");
   const other = menu.find(ex => ex.area != null && ex.area !== sore.area);
@@ -120,11 +120,15 @@ let tightSecs = 0, looseSecs = 0;
 
 // 8. Grown-up Zone: a still-tight spot is listed for the coach or physio.
 {
-  await runSession({ dayKey: "sunday", light: "recovery", wipe: true }, answering("tight"));
+  await runSession({ dayKey: "sunday", light: "recovery", wipe: true, limitMs: 4 * 3600000 }, answering("tight"));
   const a = gvm.buildGrownupVM({ gsScope: "week", grownupTab: "overview", isWide: true }).analytics;
   ok(a.hasStillTight, "the Still tight list has rows");
   const zoneLabel = data.BODY_ZONES.find(z => z.n === menu.find(ex => ex.area != null).area).label;
-  ok(a.stillTight.some(t => t.label === zoneLabel && /1 recovery day · 2 extra rounds/.test(t.note)), "the row names the zone, the day and the extra rounds");
+  // Round 16: two moves can share a zone (calf roller and calf stretch), so
+  // the extra rounds are the zone's moves × 2 — and it is still ONE day.
+  const zoneMoves = menu.filter(ex => ex.area === menu.find(m => m.area != null).area).length;
+  ok(a.stillTight.some(t => t.label === zoneLabel && new RegExp("1 recovery day · " + (2 * zoneMoves) + " extra rounds").test(t.note)),
+     "the row names the zone, the day and the extra rounds: " + JSON.stringify(a.stillTight.find(t => t.label === zoneLabel)));
   const html = gscreen.grownupScreen({ ...gvm.buildGrownupVM({ gsScope: "week", grownupTab: "overview", isWide: true }), grownupUnlocked: true });
   ok(/Still tight after recovery/.test(html), "the card shows on Overview");
 }

@@ -70,6 +70,7 @@
 
 import { edmontonISO, todayISODate, DAY_MS } from "./util.js";
 import { DAYS } from "./data.js";
+import { exAtRound } from "./plan.js";
 import { roundsForLight, assembleCircuits, assembleRecoveryCircuit, lockedLightFromLog, dayPlanState,
          countExpectedWork, countExpectedByRound, DONE_WORK_FRACTION, MIN_EXERCISE_SECS } from "./engine.js";
 import { loadSessions, loadEvents, loadDayProgress, dayRoundsPlanned, settledXpByDate,
@@ -532,6 +533,9 @@ export function deriveSessionOutcome(input = {}) {
   else if (safetyStop)                     state = "safety-stop";
   else if (sessionType === "recovery" ||
            sessionType === "spa")          state = "recovery";
+  // Round 16 morning stretch: its own record, never the day's training, no
+  // streak, no freeze. Paid once a day (see settledDayXp).
+  else if (sessionType === "morning")      state = "stretch";
   else if (!meaningfulWork)                state = "none";
   else if (completedFully && !explicitAbort) state = "complete";
   else                                     state = "partial";
@@ -1071,8 +1075,9 @@ function plannedInstances(dayKey, light, roundsPlanned) {
   const out = [];
   circuits.forEach(c => {
     const rb = Number.isFinite(Number(c.roundBase)) ? Number(c.roundBase) : 1;
-    for (let r = 1; r <= c.rounds; r++) c.exercises.forEach(ex => {
-      if (ex.rounds && r > ex.rounds) return;
+    for (let r = 1; r <= c.rounds; r++) c.exercises.forEach(station => {
+      const ex = exAtRound(station, rb + r - 1);
+      if (!ex) return;
       out.push({ block: c.block, round: rb + r - 1, name: ex.name });
     });
   });
@@ -1181,7 +1186,7 @@ function bankedRowsFor(planned, logRows, prog, frags, expectedByRound, version) 
    from the history that is supposed to explain it. */
 function dayPrice({ frags, careFrags, rows, safetyStop, expectedByRound, version, roundsPlanned }) {
   const showedUp = frags.some(f => !painRow(f) && outcomeOf(f).countsAsTraining);
-  const careShowUp = careFrags.some(f => f.sessionType === "recovery" && !painRow(f));
+  const careShowUp = careFrags.some(f => (f.sessionType === "recovery" || (f.sessionType === "spa" && f.careXp)) && !painRow(f));
   let payRows = rows.filter(r => r.source !== "record");
   if (safetyStop) {
     const painIds = new Set(frags.filter(painRow).reduce((a, f) => a.concat(f.ledger || []), []).map(logicalRowId));
@@ -1219,6 +1224,9 @@ export function dayRecords(opts = {}) {
   };
   const groups = new Map();
   sessions.forEach(s => {
+    // The morning stretch is not the day's training or its care (round 16):
+    // it has its own card on Today and its own XP line, and no day record.
+    if (s.sessionType === "morning") return;
     const key = String(s.dayKey) + "|" + workoutDate([s]);
     if (!groups.has(key)) groups.set(key, { train: [], care: [] });
     groups.get(key)[isCareRow(s) ? "care" : "train"].push(s);
@@ -1264,7 +1272,9 @@ export function dayRecords(opts = {}) {
         careComplete: !!(careOutcome && careOutcome.careComplete),
         overridden: false, minutes: Math.round(careSecs / 60), unsaved: false,
         performances: { ...careMoves }, movements: { ...careMoves },
-        xpByRounds: recovery ? XP_SHOWED_UP : 0,
+        // Round 16 (R2): a Sunday recovery saved under the new rule pays the
+        // same show-up credit as a weekday one. Older Sundays keep their 0.
+        xpByRounds: (recovery || careFrags.some(f => f.sessionType === "spa" && f.careXp && !painRow(f))) ? XP_SHOWED_UP : 0,
         settledXp: 0, version: null, outcome: careOutcome
       });
       return;

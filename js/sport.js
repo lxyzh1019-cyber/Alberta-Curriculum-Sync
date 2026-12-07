@@ -31,6 +31,7 @@ export const STORAGE_KEYS = {
   dayProgress:    "swim_day_progress",
   learning:       "swim_learning_records",
   ladder:         "swim_ladder_rungs",
+  stationSteps:   "swim_station_steps_v1",
   quiz:           "swim_quiz_v1",
   gate:           "swim_gate_state",
   sessions:       "swim_sessions_v2",
