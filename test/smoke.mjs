@@ -4041,7 +4041,8 @@ ok(/youtube\.com/.test(data.videoSearchUrl({ name: "Dead Bug" })),
    still showing a prize as available is simply behind and letting ITS copy win
    is how one prize gets spent twice. The app cannot tell which of those were
    real spends and which were the duplicate-id bug, so an adult decided: every
-   redemption that happened before this ran is forgiven.
+   redemption that happened before the amnesty's fixed cutoff (4 Sep 2026, the
+   same on every device) is forgiven.
    ============================================================ */
 localStorage.clear(); store.migrate();
 const spentWallet = Array.from({ length: 13 }, (_, i) => ({
@@ -4050,7 +4051,8 @@ const spentWallet = Array.from({ length: 13 }, (_, i) => ({
   label: i === 4 ? "Stay up 20 min later" : "Family movie pick " + i,
   date: "2026-0" + (1 + (i % 8)) + "-1" + (i % 9),
   redeemed: true,
-  redeemedAt: Date.now() - (i + 1) * 86400000
+  // Spent before the amnesty's fixed cutoff (4 Sep 2026), which is what it forgives.
+  redeemedAt: store.PRIZE_AMNESTY_AT - (i + 1) * 86400000
 }));
 /* A level high enough that the wallet is not trimmed for holding more prizes
    than the ladder ever earned — reconcileWallet is a separate rule and this is
