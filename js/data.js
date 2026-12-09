@@ -204,6 +204,8 @@ export const EXERCISE_HOWTO = {
   "Wall Drive": { search: "wall drill sprint knee drive technique" },
   "Falling Start → 3m": { search: "falling start sprint acceleration drill technique" },
   "Lateral Shuffle": { search: "lateral shuffle agility drill technique" },
+  // Video check 2026-12-08: the plain name found CrossFit handstand wall walks.
+  "Scapular Wall Walk": { search: "Band Wall Walk serratus shoulder exercise" },
   // — main / finisher / prep strength & core (biased toward The Prehab Guys' short form demos) —
   "Hollow Tuck Flutter": { search: "hollow body hold flutter kick exercise tutorial" },
   "Clean Pull-Ups": { search: "strict pull up correct form tutorial" },

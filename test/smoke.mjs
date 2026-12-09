@@ -4980,6 +4980,14 @@ const SPORT_STRETCH = "Kneeling Shin Stretch (Kneeling Ankle Stretch)";
   }
 }
 
+/* Video check (2026-12-08): the wall walk's plain name found CrossFit handstand
+   wall walks; its hand-picked search finds the band serratus wall walk. */
+{
+  const ww = store.allPlanMoves().map(([, ex]) => ex).find(ex => ex.name === "Scapular Wall Walk");
+  ok(ww && data.videoSearchQuery(ww) === "Band Wall Walk serratus shoulder exercise",
+     "Scapular Wall Walk video search is the band serratus wall walk: " + (ww && data.videoSearchQuery(ww)));
+}
+
 /* ---- Clear steps (owner's D5 A, D6 A, D7, F2 — 9 Dec 2026) ---------------
    The hold steps search YouTube for the HOLD, a moving step keeps its clock and
    names a rep target, and the warm-up dose names its clock. Voice, round label
