@@ -605,3 +605,18 @@ Approved by the owner 2026-12-08: 41 week moves take common, YouTube-findable na
 - Open: Scapular Wall Walk (swim, not renamed) — its YouTube search shows CrossFit handstand wall walks; proposed search "Band Wall Walk serratus shoulder exercise" (checked: serratus band wall walks). Not changed (outside the Rev 9 list); owner to decide.
 - Open: the coach reads the bracket words aloud ("Kneeling Shin Stretch, Kneeling Ankle Stretch"); renamed variants never match the existing base-move photos (e.g. "90-90 Hip Switch - Timer Image.png"), as before.
 - Mid-day update: a renamed move she finished earlier today in a block she did not finish may be offered once more (today's done moves are kept by name); finished blocks and main rounds stay counted; quiz cards of renamed moves come back as new cards (quiz keys use the move name). Saved steps keep (keyed by station). Device check by the owner.
+
+## Round 2026-12-09 — Clear steps (owner's D5 A, D6 A, D7, F1–F3)
+Owner's find: the girls did the moving Dead Bug on Front step 1, "Dead Bug Hold with a Ball Squeeze". Branch `claude/clear-steps` on top of Rev 9 (`claude/rev9-common-names`), both apps, same `core/`.
+
+| ID | Problem | Change | Proof |
+|---|---|---|---|
+| RV-21 | Hold steps read as moving moves: name and tip; the top YouTube result for Dead Bug Hold was the moving dead bug (my 8 Dec check judged by title); Glute Bridge Hold and Pallof Press videos showed reps | Tip starts HOLD STILL / PUSH OUT, THEN HOLD STILL; own spoken line; hand-picked hold searches (top 5 read with descriptions: 4–5 of 5 holds each) | smoke clear-steps block; `core/test/clearsteps.mjs` |
+| RV-22 | Steps 2–5 reused step 1's tip ("ball must not drop" on reaches, "ball between the ankles" on kicks and the standing spiral, "hold 2 s" on Drop Jump) | Swim 17 steps, skate 18 get their own tip and spoken line (3 of them step 1, reworded; table in the PR); station tip of Twist says push out and hold | clearsteps: every step 2–5 with a tip has a line, the move carries it |
+| RV-23 | A moving step ran on a clock with no rep number (D5) | Dose, tip and line name the target after the clock: Dead Bug reaches 8 each side / each leg, March 8 each side, single-leg bridges 6 each side (hip thrust with 2-s hold: 4, a 2-s hold does not fit 6 reps in 20 s), Pallof out-then-up 6, top-leg lift 6. Clock unchanged | smoke pins each dose and work 40; the "a timed move does not promise reps" rule now allows a target after the clock; `steps.mjs` checks the clock |
+| RV-24 | After a rest the coach said only "Go" | A step's line is said before the clock (existing `reset` field, existing announce path) | clearsteps: the hold line said every main round; step 2's line said |
+| RV-25 | F1: warm-up runs 2 rounds, no round shown | "Round x of y" for any block in rounds (own count, not the main set's) | clearsteps: warm-up rounds 1 and 2 named; main unchanged |
+| RV-26 | F2: warm-up dose "10 m" while the clock runs 30 s | "10 m there and back · 30 s", "10 m each way · 30 s" | smoke WARM_DOSE, Rev 9 day baseline (only these two strings changed) |
+| RV-27 | F3: 40 s holds silent until the end beeps | "20 seconds left", "10 seconds left" on any timed hold of 30 s or more, only when the coach is free; not open-ended rope rounds | clearsteps; full-week dump: only these lines, the hold lines and the warm-up dose differ from Rev 9 |
+- Assumed, for the owner to confirm in the PR: 7 of 10 effort; rep numbers beyond the approved three; single-leg drop landing alternates legs; single-leg pogo 5 + 5; spin positions about 6 s each; the skate spiral switches legs at "20 seconds left".
+- Not checked: real device, real voice timing; tip fit on a phone (screen text rendered in the test harness only).
