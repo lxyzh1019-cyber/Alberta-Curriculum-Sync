@@ -4969,4 +4969,12 @@ const SPORT_STRETCH = "Kneeling Shin Stretch (Kneeling Ankle Stretch)";
   }
 }
 
+/* Video check (2026-12-08): the wall walk's plain name found CrossFit handstand
+   wall walks; its hand-picked search finds the band serratus wall walk. */
+{
+  const ww = store.allPlanMoves().map(([, ex]) => ex).find(ex => ex.name === "Scapular Wall Walk");
+  ok(ww && data.videoSearchQuery(ww) === "Band Wall Walk serratus shoulder exercise",
+     "Scapular Wall Walk video search is the band serratus wall walk: " + (ww && data.videoSearchQuery(ww)));
+}
+
 console.log(`\n✓ smoke tests passed (${passed} assertions)\n`);
