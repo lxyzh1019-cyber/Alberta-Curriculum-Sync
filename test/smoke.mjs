@@ -4775,7 +4775,7 @@ store.setOnlineForTest(true);
   timed.forEach(ex => {
     const [clock, ...target] = String(ex.dose || "").split(" · ");
     const repWords = /\breps?\b|\/dir|\/leg/;
-    ok(!repWords.test(clock) && (!repWords.test(target.join(" ")) || /^\d+ s\b/.test(clock)),
+    ok(!repWords.test(clock) && (!repWords.test(target.join(" ")) || (ex.station && /^\d+ s\b/.test(clock))),
       ex.name + ": a timed move does not promise reps: " + JSON.stringify(ex.dose));
   });
 }
