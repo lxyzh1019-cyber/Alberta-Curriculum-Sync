@@ -629,3 +629,29 @@ Owner's find: the girls did the moving Dead Bug on Front step 1, "Dead Bug Hold 
 | RV-30 | Owner: the kids should say if a rep clock is too long or short, so it can be adjusted (D8 A, automatic) | Finish screen "Was the clock right? ⏱️": Ran out of time / Just right / Finished early, waited, for the moving steps she did, one per station, no hold. Two same answers in a row: ±5 s (a side). The reps never change. Floor: 2.5 s a rep (4 s with a 2-s hold); cap 1.5 × the plan's clock. Kept in the station-steps record (one answer a day). Grown-up Zone: the clock now, the plan's, the last change, and "Back to N s" | `core/test/clocktune.mjs` (123 checks); phone-width render of the finish card and the Grown-up row: nothing clipped, page 390 px wide |
 - Review (self, the reviewer agent could not load its rule file here): her clock buttons were behind the grown-up PIN (deny by default) — `voteClock` added to the open list in `core/gate.js`; `core/test/actions.mjs` taps both buttons the real way and failed before the fix. "Back to N s" stays behind the PIN.
 - Assumed: tempo of about 3 s a slow rep and about 5 s a rep with a 2-s hold; 6 a side gives the strength effect for a paused single-leg hip thrust; floor and cap values. For the owner or the coach to confirm.
+
+## Round 2026-12-11 — Stretch on the day card, the day's time (owner's D1 A, D2 A, D3 A, D4 A)
+Owner's asks (11 Dec): "add stretch on the landing page right pane" and "time calculation need to be updated". Decisions given in claude.ai the same day. Branch `claude/stretch-pane-time` in both repos from main (swim 5972f98, skate c01882d); `core/` identical; sw.js swim v45 → v46, skate v39 → v40. Built and reviewed in a claude.ai session (no hooks: rules v3.3.7 read by hand).
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| ST-1 | The peek list had Warm-up and Main only; the stretch moves could not be looked at (D1 A) | 🧘 Stretch first in the peek list: 9 moves with dose, tip, sport line; "9 moves × 2 rounds · 26 min"; ✓ when that day's stretch is saved; today, upcoming, missed; not Sunday, not a Recovery-light day | `core/test/daytime.mjs`; invariants: list starts with Stretch, training sum unchanged; browser screenshots both apps |
+| ST-2 | ⏱ 23 min left out the 13-min stretch (D2 A) | Two chips: "🧘 26 min stretch", "⏱ 23 min training" | daytime: chips drawn, both words |
+| ST-3 | Warm-up 4 + Main 18 under a 23 chip (three roundings) | `trainingSplit`: total rounded once, Main set = total − warm-up; part rows and block rows use it | daytime: rows = chip every day; dayrecords "one number for one part" compares the shown rows |
+| ST-4 | Stretch ran once; owner wants the list twice (D3 A) | `MORNING_ROUNDS` 2 in `js/data.js`, `morningRounds()` in the engine; care pass keeps one pass | daytime; dayrecords: 18 rows a stretch |
+| ST-5 | The runner counted every rep at the 3 s setting and ignored the move's pace (band rotation 2 s, band walk 1.5 s, pogo 1 s); swim Monday ran 158 s past its estimate (D4 A) | Runner uses `repSeconds`, as the estimate does | daytime: every day and the stretch within 60 s (max 46 s); paced move counts at its pace; reverting the line fails daytime |
+| ST-6 | "Stretch rules" showed no open marker | summary `display:list-item` | daytime; screenshot |
+| ST-7 | Main block "Main", part row "Main set" | Peek list reads "Main set" (session screen unchanged) | daytime |
+
+- Test changes: `core/test/session.mjs` rep-check taps wait until 3 s have run (the band walk counts rep 1 at 1.5 s, under the tap-through floor, so the old tap at rep 1 was correctly recorded as skipped); `core/test/dayrecords.mjs` stretch rows × 2 and block rows compared through `trainingSplit`; `core/test/invariants.mjs` stretch row left out of the training sum.
+- Changed from the kickoff: D4 needed no extra seconds for the questions — the gap was the rep pace. Questions answered at once count 0 s; a slow answer adds its own seconds.
+- Open: runs end about 30–45 s after the estimate (start count-in, a few seconds of rest); within the 60 s rule. Real voice timing on the iPad not measured. The stretch's round 2 repeats "Warm Up: March or Jumping Jacks" (the whole list twice, as asked).
+- Scope (owner, 11 Dec 10:29–11:03): items 1, 3 and the rep pace were built before he approved them; he then kept them (S1 A, S2 A) and approved all nine items in the PR. The rows below finish items 2, 4, 7 and 8.
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| ST-8 | Item 2: today listed its parts twice (Start rows, then the peek list) | Part rows open to their moves; no second list, no phone fold on today; list placed above the coach line | daytime: three rows open, each holds its block; design: no fold on today; browser: Start still opens the Body Check |
+| ST-9 | Item 4: the split check showed only on Saturday | Saturday's card names it ahead, under the focus line | daytime (iPad and phone html); browser |
+| ST-10 | Item 7: runs ended 30–45 s after the card | `MOVE_STEP_SECS` 1, `BREAK_STEP_SECS` 0.5 in the estimate; `SESSION_START_SECS` 8 on every card time (the session's own +8) | daytime tolerance 60 → 20 s: swim and skate all days and the stretch pass; smoke estimate offset − 1.5 → − 0.75; Rev 9 baseline seconds re-frozen (keys and doses unchanged, checked) |
+| ST-11 | Item 8: extra "still tight" rounds were in no estimate | `tightExtraPlan`; Sunday card: "Each “still tight” round adds about 2 min (up to 24 rounds)." | daytime; browser |
+- CI note (11 Dec): the second commit renamed the feature-map line in FEATURES.md, and its first test run read the pull request text from before the text was updated, so the feature check failed on the old name (npm test, the browser fixture and the other steps passed). A re-run reuses the same event, so it failed the same way. Lesson: when a commit renames a feature-map line, update the pull request text first, then push.
