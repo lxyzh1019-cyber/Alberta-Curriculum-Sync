@@ -646,3 +646,11 @@ Owner's asks (11 Dec): "add stretch on the landing page right pane" and "time ca
 - Test changes: `core/test/session.mjs` rep-check taps wait until 3 s have run (the band walk counts rep 1 at 1.5 s, under the tap-through floor, so the old tap at rep 1 was correctly recorded as skipped); `core/test/dayrecords.mjs` stretch rows × 2 and block rows compared through `trainingSplit`; `core/test/invariants.mjs` stretch row left out of the training sum.
 - Changed from the kickoff: D4 needed no extra seconds for the questions — the gap was the rep pace. Questions answered at once count 0 s; a slow answer adds its own seconds.
 - Open: runs end about 30–45 s after the estimate (start count-in, a few seconds of rest); within the 60 s rule. Real voice timing on the iPad not measured. The stretch's round 2 repeats "Warm Up: March or Jumping Jacks" (the whole list twice, as asked).
+- Scope (owner, 11 Dec 10:29–11:03): items 1, 3 and the rep pace were built before he approved them; he then kept them (S1 A, S2 A) and approved all nine items in the PR. The rows below finish items 2, 4, 7 and 8.
+
+| ID | Problem | Fix | Proof |
+|---|---|---|---|
+| ST-8 | Item 2: today listed its parts twice (Start rows, then the peek list) | Part rows open to their moves; no second list, no phone fold on today; list placed above the coach line | daytime: three rows open, each holds its block; design: no fold on today; browser: Start still opens the Body Check |
+| ST-9 | Item 4: the split check showed only on Saturday | Saturday's card names it ahead, under the focus line | daytime (iPad and phone html); browser |
+| ST-10 | Item 7: runs ended 30–45 s after the card | `MOVE_STEP_SECS` 1, `BREAK_STEP_SECS` 0.5 in the estimate; `SESSION_START_SECS` 8 on every card time (the session's own +8) | daytime tolerance 60 → 20 s: swim and skate all days and the stretch pass; smoke estimate offset − 1.5 → − 0.75; Rev 9 baseline seconds re-frozen (keys and doses unchanged, checked) |
+| ST-11 | Item 8: extra "still tight" rounds were in no estimate | `tightExtraPlan`; Sunday card: "Each “still tight” round adds about 2 min (up to 24 rounds)." | daytime; browser |
